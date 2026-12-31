@@ -190,13 +190,17 @@ function beginMotion(){
  released=null;
  queueMicrotask(()=>{if(id===frameId&&$('#game'))animateLayout(before)})
 }
+const drawEmblem='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="12" height="17" rx="2.5" transform="rotate(-16 9 12)"/><rect x="9" y="3" width="12" height="17" rx="2.5" fill="#163832" transform="rotate(9 15 11)"/><path fill="currentColor" stroke="none" d="M15 6Q15.6 10.8 19 11.5Q15.6 12 15 17Q14.4 12 11 11.5Q14.4 10.8 15 6"/></svg>';
+function drawButton(){
+ return s.bag.length?btn('draw',drawEmblem+tr('Ližba','Robo'),'drawAction'):btn('draw',tr('Pas','Paso'))
+}
 function render(keep=false){
  beginMotion();
  closeBox();let old=$('#table'),left=keep&&old?old.scrollLeft:0,top=keep&&old?old.scrollTop:0,rx=keep&&$('#rackScroll')?$('#rackScroll').scrollLeft:0;
  const me=current(s),bot=busy(),hand=waiting(rec)?s.players[rec.seat].h:(bot&&!network(rec)?s.players[0].h:d.h);
  let heads=s.players.map((p,i)=>'<div class="player '+(p===me?'active':'')+'"><b>'+esc(p.n)+'</b><strong>'+(p===me?d.h.length:p.h.length)+'</strong></div>').join('');
  let by=tr('Seřadit podle barvy','Por color'),bn=tr('Seřadit podle čísla','Por número');
- app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+icon('hint','hint',tr('Nápověda','Pista'))+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+btn('draw',s.bag.length?tr('Ližba','Robo'):tr('Pas','Paso'))+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
+ app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+icon('hint','hint',tr('Nápověda','Pista'))+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+drawButton()+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
  if(bot)document.querySelectorAll('#controls button,[data-act=hint]').forEach(x=>x.disabled=true);
  $('[data-act=undo]').disabled=bot||!historySteps.length;
  layout();statusLine();$('#table').scrollTo(left,top);$('#rackScroll').scrollLeft=rx
@@ -332,7 +336,10 @@ function commit(draw){
 function showDraw(x){
  const manual=s.mode==='local'||s.mode==='mail';
  const title=tr('Ližba','Robo');
- const content='<p class="eyebrow">'+title+'</p>'+tile(x,'',true);
+ const content='<p class="eyebrow">'+drawEmblem+title+'</p>'+
+  '<span class="drawStage"><span class="drawFlip">'+
+  '<span class="drawBack" aria-hidden="true"><svg viewBox="0 0 60 90" fill="none" stroke="currentColor"><path d="M30 4 56 45 30 86 4 45Z M30 12 51 45 30 78 9 45Z"/><circle cx="30" cy="45" r="15"/><path fill="currentColor" d="M30 24Q31 43 43 45Q31 47 30 66Q29 47 17 45Q29 43 30 24Z"/></svg></span>'+
+  tile(x,'',true)+'</span></span>';
  if(s.mode==='mail'){
   // Keep the existing share dialog and show the tile above the code.
   modal.insertAdjacentHTML('afterbegin','<div class="drawPreview">'+content+'</div>');
