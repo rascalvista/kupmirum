@@ -36,7 +36,7 @@ function menu(){
  return '<div class="match">'+btn('open:'+i,mark+'<span class="fill"><strong>'+esc(g.title)+'</strong><small class="'+(me&&!g.end?'red':'')+'">'+tag+'</small></span>','fill')+icon('options:'+i,'more',tr('Správa partie','Opciones'))+'</div>'
  }).join('');
  const start=(a,name,detail)=>'<div class="match">'+btn(a,mark+'<span class="fill"><strong>'+name+'</strong><small>'+detail+'</small></span>','fill')+'</div>';
- app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+versionLabel()+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Připojit se','Unirme'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'</div></div>';
+ app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+versionLabel()+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Připojit se','Unirme'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+btn('tv','TV')+(games?btn('demo',tr('Výzva','Reto')):'')+'</div></div>';
  if(!persist)toast(tr('Hry se uloží jen do zavření stránky.','Las partidas se perderán al cerrar.'))
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
@@ -519,6 +519,7 @@ function act(a){
   case 'tools':toolsMenu();break;
   case 'quick':startGame(deal([you(),cpu()],'bot',tr('Proti počítači','Contra la máquina')));break;
   case 'demo':startGame(practice(tr('Na jeden tah','En una jugada'),you(),cpu()));break;
+  case 'tv':location.href='./tv/';break;
   case 'new':setup();break;
   case 'copyLink':copyInvite();break;
   case 'invite':navigator.share({url:invitation(rec)}).catch(e=>{if(e.name!=='AbortError')copyInvite()});break;

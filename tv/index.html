@@ -1,0 +1,24 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KupMiRum TV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101113;color:#fff4da;font:2.5vh Arial,sans-serif;overflow:hidden}
+body,main,.center,.box{display:flex;flex-direction:column;justify-content:center;align-items:center}
+body{height:100vh;padding:3vh 3vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;width:100%}header{height:8vh}footer{height:6vh;color:#c5c6c8}main{flex:1;min-height:0;width:100%}
+strong,h1,h2,p{margin:0}strong{font-size:4vh;letter-spacing:-.06em}em{color:#ffbf40;font-style:normal}button{background:#292a2d;color:#fff4da;border:2px solid #525459;font:inherit;border-radius:1.2vh;padding:1vh 2vh;margin-left:1vh;cursor:pointer}
+button:focus,button:hover{background:#ffbf40;color:#141414;outline:3px solid white}h1{font-size:6.5vh;letter-spacing:-.045em}h2{font-size:4vh}p{color:#c5c6c8;margin:2vh 0;line-height:1.4}
+#choose button{font-size:9vh;font-weight:bold;width:17vh;padding:3vh 0;margin:3vh 1vh}
+#join{display:flex;align-items:center;justify-content:center;width:100%}canvas{width:53vh;height:53vh;border-radius:2vh;image-rendering:pixelated}article{width:44vw;padding-left:6vw}
+#names{font-size:3.5vh;overflow-wrap:anywhere;line-height:1.5;color:#8af5d6}
+#players{display:flex;width:100%;margin-bottom:2vh}#players div{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;padding:1.2vh;border-bottom:3px solid #363739;font-size:3.3vh}#players b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#players span{margin-left:1vw;color:#bfc0c2}
+#players .on{color:#ffbf40;border-color:#ffbf40;background:#24211b}
+#board{flex:1;width:100%;min-height:0;display:flex;align-content:center;align-items:center;justify-content:center;flex-wrap:wrap}
+.group{display:flex;margin:.13em .28em}.tile{border-radius:.115em;width:1em;height:1.32em;margin:0 .025em;background:linear-gradient(155deg,#393a3e,#202124);box-shadow:inset 0 2px 2px #ffffff38,0 3px 4px #000;display:flex;justify-content:center;align-items:center}
+.tile b{font:bold .77em/.99 Arial,sans-serif;transform:scaleX(.88);letter-spacing:-.055em}
+.c0{color:#ff5945}.c1{color:#56bafa}.c2{color:#ffbf40}.c3{color:#eee9df}.c4{color:#dc9eff}
+.last{border-bottom:.05em solid #8af5d6;animation:arrive .48s ease-out}
+@keyframes arrive{from{transform:translateY(-.55em);opacity:.2}}
+#state{color:#8af5d6}#turn{max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#end{font-size:4vh;color:#ffbf40}
+</style>
+<header><strong>kupmirum <em>TV</em></strong><div><button id="lang">ES</button><button id="full">⛶</button><button id="reset">Nová hra</button></div></header>
+<main id="main"></main>
+<footer><span id="state"></span><b id="turn"></b><span id="left"></span></footer>
+<script src="qr.js"></script><script src="tv.js"></script></html>

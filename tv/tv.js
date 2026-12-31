@@ -1,0 +1,79 @@
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},main=$('main'),es=false,room=null,data=null,timer,lock;
+function tr(c,e){return es?e:c}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function token(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),function(n){return ('0'+n.toString(16)).slice(-2)}).join('')}
+function wake(){if(navigator.wakeLock&&!document.hidden&&(!lock||lock.released))navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})}
+function drawQR(url){
+ var q=new QRCode(0,0);q.addData(url);q.make();
+ var n=q.getModuleCount(),c=$('code'),ctx=c.getContext('2d');c.width=c.height=(n+8)*12;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*12,(y+4)*12,12,12)
+}
+function render(){
+ $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
+ $('turn').textContent=$('left').textContent='';
+ if(!room){
+  $('state').textContent='KupMiRum · 0.8';
+  main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
+  var buttons=$('choose').children;
+  for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
+  buttons[0].focus();return
+ }
+ if(!data||!data.ready){
+  var names=data?data.players.filter(function(p){return p.n}).map(function(p){return esc(p.n)}):[];
+  main.innerHTML='<div id="join"><canvas id="code"></canvas><article><h1>'+tr('Načti QR kód','Escanea el QR')+'</h1><p>'+tr('Všichni načtěte stejný kód a zadejte jméno. První připojený začíná.','Escanead el mismo código y escribid vuestro nombre. Empieza quien entre primero.')+'</p><h2>'+tr('Hráči','Jugadores')+' · '+names.length+' / '+room.count+'</h2><p id="names">'+names.join(' · ')+'</p></article></div>';
+  drawQR('https://rascalvista.github.io/kupmirum/?v=tv08#join='+room.id+'.'+room.key+'.tv'+room.count);
+  return
+ }
+ var active=data.t%data.players.length;
+ main.innerHTML='<div id="players">'+data.players.map(function(p,i){return '<div class="'+(!data.end&&active===i?'on':'')+'"><b>'+esc(p.n)+'</b><span>'+p.count+'</span></div>'}).join('')+'</div><div id="board"></div><div id="end"></div>';
+ $('left').textContent=tr('V zásobě · ','Reserva · ')+data.left;
+ if(data.end){
+  var low=Math.min.apply(null,data.players.map(function(p){return p.points}));
+  $('end').textContent=tr('Vyhrává ','Gana ')+data.players.filter(function(p){return p.points===low}).map(function(p){return p.n}).join(' · ');
+ }else $('turn').textContent=tr('Na tahu · ','Turno de ')+data.players[active].n;
+ var b=$('board');
+ if(!data.board.length){b.innerHTML='<div class="center"><h1>'+tr('První vyložení','Primera jugada')+'</h1><p>'+tr('Alespoň 30 bodů · hraj na mobilu','Mínimo 30 puntos · juega en tu móvil')+'</p></div>';return}
+ b.innerHTML=data.board.map(function(g){return '<div class="group">'+g.map(function(x){return '<div class="tile c'+(x>=104?4:Math.floor(x%52/13))+(data.last.indexOf(x)>=0?' last':'')+'"><b>'+(x>=104?'★':x%13+1)+'</b></div>'}).join('')+'</div>'}).join('');
+ fit()
+}
+function fit(){
+ var b=$('board');if(!b||!data.board.length)return;
+ var w=b.clientWidth,h=b.clientHeight;
+ for(var size=Math.floor(h/4);size>8;size--){
+  var rows=1,line=0,ok=true;
+  data.board.forEach(function(g){var width=(g.length*1.05+.56)*size+2;if(width>w)ok=false;if(line+width>w){rows++;line=0}line+=width});
+  if(ok&&rows*1.58*size<=h-2)break
+ }
+ b.style.fontSize=size+'px'
+}
+function start(count){
+ wake();location.hash=token()+'.'+token()+'.'+count
+}
+function init(){
+ clearTimeout(timer);var m=location.hash.match(/^#([a-f0-9]{32})\.([a-f0-9]{32})\.([234])$/);
+ data=null;room=m?{id:m[1],key:m[2],count:+m[3]}:null;
+ $('state').textContent='…';render();if(room){wake();poll(room)}
+}
+function poll(r){
+ if(r!==room)return;
+ var xhr=new XMLHttpRequest();xhr.open('POST','https://kupmirum-tahy.bakedpigeon16.chatgpt.site/turn');xhr.timeout=8500;
+ xhr.onloadend=function(){
+  if(r!==room)return;
+  var v;try{v=JSON.parse(xhr.responseText)}catch(e){}
+  if(v&&v.rev){
+   $('state').textContent=tr('Připojeno','En línea');
+   if(v.players){data=v;render()}
+  }else if(v&&v.error==='missing'&&!data)$('state').textContent=tr('Čekáme na hráče','Esperando jugadores');
+  else $('state').textContent=tr('Obnovuji spojení…','Reconectando…');
+  if(!data||!data.end)timer=setTimeout(function(){poll(r)},document.hidden?6000:1600)
+ };
+ xhr.send(JSON.stringify({op:'watch',id:r.id,key:r.key,rev:data?data.rev:0}))
+}
+$('reset').onclick=function(){if(!room||confirm(tr('Opustit stůl na TV? Partie v mobilech zůstane.','¿Salir de la mesa? La partida seguirá en los móviles.')))location.hash=''};
+$('lang').onclick=function(){es=!es;render()};
+$('full').onclick=function(){wake();var d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(function(){});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()};
+window.onresize=fit;window.onhashchange=init;document.addEventListener('visibilitychange',wake);init()
+})();

@@ -42,19 +42,19 @@ async function copyInvite(){
  try{await navigator.clipboard.writeText(link);toast(tr('Pozvánka zkopírována','Invitación copiada'))}
  catch{$('#roomLink')?.select();toast(tr('Zkopíruj označený odkaz.','Copia el enlace seleccionado.'))}
 }
-function inviteForm(id,invite){
+function inviteForm(id,invite,count=0){
  const known=db.games.find(g=>g.s.id===id);
  if(known){clearInvite();openGame(known);return}
  dialog(tr('Pozvánka do hry','Invitación a jugar'),'<form id="enterRoom"><label>'+tr('Tvoje přezdívka','Tu apodo')+'<input id="nickname" maxlength="16" required autocomplete="nickname"></label><p>'+tr('Tvoje místo si zapamatuje tento prohlížeč. Vracej se sem ve stejném prohlížeči.','Tu plaza se guarda en este navegador. Vuelve a abrir la partida aquí.')+'</p><p id="detail" class="red"></p>'+finishBtns('<button class="primary">'+tr('Připojit se','Unirme')+'</button>')+'</form>');
- $('#enterRoom').onsubmit=e=>{e.preventDefault();enter('join',{id,invite,name:$('#nickname').value.trim()})}
+ $('#enterRoom').onsubmit=e=>{e.preventDefault();enter(count?'tvjoin':'join',{id,invite,count,name:$('#nickname').value.trim()})}
 }
 function clearInvite(){
  if(location.hash.startsWith('#join='))history.replaceState(null,'',location.pathname+location.search)
 }
 function parseInvite(value){
- let match=value.match(/#join=([a-f0-9]{32})\.([a-f0-9]{32})/);
+ let match=value.match(/#join=([a-f0-9]{32})\.([a-f0-9]{32})(?:\.tv([234]))?/);
  if(!match)return false;
- inviteForm(match[1],match[2]);return true
+ inviteForm(match[1],match[2],Number(match[3])||0);return true
 }
 async function enter(op,options){
  const form=modal.querySelector('form'),submit=form.querySelector('button'),detail=$('#detail');
