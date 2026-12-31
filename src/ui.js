@@ -46,7 +46,7 @@ function menu(){
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
 function setup(){
- dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="net">'+tr('Online · na dálku','Online · a distancia')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32" placeholder="Praha × Madrid"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
+ dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="net">'+tr('Online · na dálku','Online · a distancia')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
  function toggle(){
   let mode=$('#mode').value,bot=mode==='bot';
   $('#countLabel').hidden=bot;
@@ -325,7 +325,25 @@ function commit(draw){
   dialog(tr('Vrátit vyložení?','¿Deshacer la jugada?'),'<p>'+tr('Všechny změny tahu se vrátí a tah skončí.','Se desharán los cambios y terminará tu turno.')+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('discard',s.bag.length?tr('Vrátit a líznout','Deshacer y robar'):tr('Vrátit a pasovat','Deshacer y pasar'),'primary')));return
  }
  if(network(rec))return sendTurn(draw);
- tone(true);advance(finish(s,d,draw))
+ const drawn=draw?s.bag[s.bag.length-1]:undefined;
+ tone(true);advance(finish(s,d,draw));
+ if(drawn!==undefined)showDraw(drawn)
+}
+function showDraw(x){
+ const manual=s.mode==='local'||s.mode==='mail';
+ const title=tr('Ližba','Robo');
+ const content='<p class="eyebrow">'+title+'</p>'+tile(x,'',true);
+ if(s.mode==='mail'){
+  // Keep the existing share dialog and show the tile above the code.
+  modal.insertAdjacentHTML('afterbegin','<div class="drawPreview">'+content+'</div>');
+  modal.scrollTop=0;return
+ }
+ modal.innerHTML='<div class="drawPreview">'+content+btn('close',manual?tr('Skrýt kámen','Ocultar ficha'):tr('Pokračovat','Continuar'),'primary')+'</div>';
+
+ modal.showModal();
+ const preview=modal.firstElementChild;
+ if(!manual)setTimeout(()=>{if(modal.firstElementChild===preview)closeBox()},2400)
+
 }
 function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;

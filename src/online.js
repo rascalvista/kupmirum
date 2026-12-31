@@ -74,9 +74,14 @@ async function enter(op,options){
 }
 function receive(r,data){
  if(!db.games.includes(r)||!data.s||data.rev<=r.rev)return;
+ // Compare physical IDs, including duplicate faces and reordered racks.
+ const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
+ const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
+  ?next.find(x=>!hand.includes(x)):undefined;
  Object.assign(r,data);delete r.d;save();
  if(rec===r){
   cancelDrag();openGame(r,true);
+  if(drawn!==undefined)showDraw(drawn);
   if(!waiting(r)&&!r.s.end)tone(true)
  }else if(!rec&&!modal.open)menu()
 }

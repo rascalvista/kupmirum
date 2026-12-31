@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.6</title>
+<title>kupmirum · 0.6.1</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -232,6 +232,15 @@ input[type=checkbox]{accent-color:var(--gold);height:18px;width:18px;margin:0}
 #syncState:empty{display:none}
 #names label:only-child,#names label:first-child:has(+label[hidden]){grid-column:1/-1}
 @media(max-height:450px){.room{gap:7px}.room p{font-size:14px}.room h2{font-size:22px}}
+
+dialog:has(>.drawPreview:only-child){width:min(260px,90%);padding:20px}
+.drawPreview{--s:min(106px,35vw,32dvh);display:grid;justify-items:center;gap:16px}
+.drawPreview .eyebrow{color:var(--gold);margin:0}
+.drawPreview .tile{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .drawPreview .tile{animation:drawTile .38s ease-out}
+ @keyframes drawTile{from{opacity:0;transform:translateY(-18px) rotate(-7deg) scale(.8)}}
+}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'use strict';
@@ -508,9 +517,14 @@ async function enter(op,options){
 }
 function receive(r,data){
  if(!db.games.includes(r)||!data.s||data.rev<=r.rev)return;
+ // Compare physical IDs, including duplicate faces and reordered racks.
+ const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
+ const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
+  ?next.find(x=>!hand.includes(x)):undefined;
  Object.assign(r,data);delete r.d;save();
  if(rec===r){
   cancelDrag();openGame(r,true);
+  if(drawn!==undefined)showDraw(drawn);
   if(!waiting(r)&&!r.s.end)tone(true)
  }else if(!rec&&!modal.open)menu()
 }
@@ -583,7 +597,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.6</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.6.1</span>'
 }
 function menu(){
  settle();
@@ -600,7 +614,7 @@ function menu(){
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
 function setup(){
- dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="net">'+tr('Online · na dálku','Online · a distancia')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32" placeholder="Praha × Madrid"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
+ dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="net">'+tr('Online · na dálku','Online · a distancia')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
  function toggle(){
   let mode=$('#mode').value,bot=mode==='bot';
   $('#countLabel').hidden=bot;
@@ -879,7 +893,25 @@ function commit(draw){
   dialog(tr('Vrátit vyložení?','¿Deshacer la jugada?'),'<p>'+tr('Všechny změny tahu se vrátí a tah skončí.','Se desharán los cambios y terminará tu turno.')+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('discard',s.bag.length?tr('Vrátit a líznout','Deshacer y robar'):tr('Vrátit a pasovat','Deshacer y pasar'),'primary')));return
  }
  if(network(rec))return sendTurn(draw);
- tone(true);advance(finish(s,d,draw))
+ const drawn=draw?s.bag[s.bag.length-1]:undefined;
+ tone(true);advance(finish(s,d,draw));
+ if(drawn!==undefined)showDraw(drawn)
+}
+function showDraw(x){
+ const manual=s.mode==='local'||s.mode==='mail';
+ const title=tr('Ližba','Robo');
+ const content='<p class="eyebrow">'+title+'</p>'+tile(x,'',true);
+ if(s.mode==='mail'){
+  // Keep the existing share dialog and show the tile above the code.
+  modal.insertAdjacentHTML('afterbegin','<div class="drawPreview">'+content+'</div>');
+  modal.scrollTop=0;return
+ }
+ modal.innerHTML='<div class="drawPreview">'+content+btn('close',manual?tr('Skrýt kámen','Ocultar ficha'):tr('Pokračovat','Continuar'),'primary')+'</div>';
+
+ modal.showModal();
+ const preview=modal.firstElementChild;
+ if(!manual)setTimeout(()=>{if(modal.firstElementChild===preview)closeBox()},2400)
+
 }
 function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;

@@ -220,3 +220,12 @@ input[type=checkbox]{accent-color:var(--gold);height:18px;width:18px;margin:0}
 #syncState:empty{display:none}
 #names label:only-child,#names label:first-child:has(+label[hidden]){grid-column:1/-1}
 @media(max-height:450px){.room{gap:7px}.room p{font-size:14px}.room h2{font-size:22px}}
+
+dialog:has(>.drawPreview:only-child){width:min(260px,90%);padding:20px}
+.drawPreview{--s:min(106px,35vw,32dvh);display:grid;justify-items:center;gap:16px}
+.drawPreview .eyebrow{color:var(--gold);margin:0}
+.drawPreview .tile{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .drawPreview .tile{animation:drawTile .38s ease-out}
+ @keyframes drawTile{from{opacity:0;transform:translateY(-18px) rotate(-7deg) scale(.8)}}
+}
