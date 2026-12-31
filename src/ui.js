@@ -128,7 +128,7 @@ const msg=k=>({
 const busy=()=>s?.mode==='bot'&&s.t%2===1;
 function tile(x,extra='',sample=false){
  let label=[tr('červená','rojo'),tr('modrá','azul'),tr('žlutá','amarillo'),tr('bílá','blanco'),tr('žolík','comodín')][suit(x)]+' '+(num(x)||'');
- return sample?'<span class="tile c'+suit(x)+'">'+(num(x)||'★')+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+(num(x)||'★')+'</button>'
+ return sample?'<span class="tile c'+suit(x)+'">'+'<span class="well">'+(num(x)||'★')+'</span>'+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+'<span class="well">'+(num(x)||'★')+'</span>'+'</button>'
 }
 // Record screen coordinates before a reflow. Detached copies can cross
 // both scrolling viewports without getting clipped by the rack or table.
