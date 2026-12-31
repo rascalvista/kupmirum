@@ -78,6 +78,7 @@ function receive(r,data){
  const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
  const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
   ?next.find(x=>!hand.includes(x)):undefined;
+ const wasWaiting=waiting(r);
  const turn=turnEffects(r.s,data.s);
  const seat=r.s.t%r.s.players.length;
  const rivalDraw=r.ready&&seat!==r.seat&&data.s.t===r.s.t+1&&data.s.bag.length<r.s.bag.length;
@@ -87,8 +88,10 @@ function receive(r,data){
   if(drawn!==undefined)showDraw(drawn);
   if(!r.s.end&&rivalDraw)opponentDraw(seat);
   else if(turn&&turn.seat!==r.seat&&!r.s.end)clatter(turn.ids.length,.37);
-  else if(!waiting(r)&&!r.s.end&&r.s.t)tileClick(.1)
- }else if(!rec&&!modal.open)menu()
+  if(wasWaiting&&!waiting(r)&&!r.s.end)turnNotice(rivalDraw ? .48 : turn ? .78 : 0)
+ }else if(!rec&&!modal.open){
+  menu();if(wasWaiting&&!waiting(r)&&!r.s.end)playCue('turn')
+ }
 }
 async function refreshRoom(r){
  if(!network(r)||r.s.end||sending.has(r)||syncing.has(r))return;

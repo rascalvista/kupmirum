@@ -254,13 +254,39 @@ const tongue='<svg class="tongue" aria-hidden="true" viewBox="0 0 42 60"><path f
 function drawButton(){
  return s.bag.length?btn('draw',drawEmblem+tr('Ližba','Chupanza')+tongue,'drawAction'):btn('draw',tr('Pas','Paso'))
 }
+function ownSeat(){
+ return s.mode==='local'?s.t%s.players.length:s.mode==='bot'?0:rec.seat
+}
+function playerStrip(){
+ const mine=ownSeat();
+ return s.players.map((p,i)=>{
+  const own=i===mine,active=p===current(s);
+  const count=own?'<strong>'+(active?d.h.length:p.h.length)+'</strong>':'';
+  const opened=p.open?'<span class="opened" aria-label="'+tr('Vyloženo','Apertura hecha')+'">✓</span>':'';
+  return '<div class="player '+(active?'active':'')+'">'+opened+'<b>'+esc(p.n)+'</b>'+count+'</div>'
+ }).join('')
+}
+function turnNotice(delay=0){
+ if(s?.end)return;
+ playCue('turn',delay);
+ const badge=$('#turnBadge');
+ if(badge&&motionOK())badge.classList.add('peek')
+}
+function turnStatus(){
+ const mine=s.players[ownSeat()],active=mine===current(s),sendingNow=sending.has(rec);
+ const label=sendingNow?tr('Odesílám…','Enviando…'):active?tr('Jsi na tahu','Tu turno'):tr('Hraje ','Turno de ')+current(s).n;
+ const opened=mine.open;
+ const right=opened?tr('✓ Vyloženo · stůl odemčen','✓ Ya abriste · mesa libre'):
+  tr('Nevyloženo · potřebuješ 30+','Sin abrir · necesitas 30+');
+ return {label,right,opened,mine:active&&!sendingNow}
+}
 function render(keep=false,fx={}){
  beginMotion(fx);
  closeBox();let old=$('#table'),left=keep&&old?old.scrollLeft:0,top=keep&&old?old.scrollTop:0,rx=keep&&$('#rackScroll')?$('#rackScroll').scrollLeft:0;
  const me=current(s),bot=busy(),hand=fx.final?[]:waiting(rec)?s.players[rec.seat].h:(bot&&!network(rec)?s.players[0].h:d.h);
- let heads=s.players.map((p,i)=>'<div class="player '+(p===me?'active':'')+'"><b>'+esc(p.n)+'</b><strong>'+(p===me?d.h.length:p.h.length)+'</strong></div>').join('');
+ const heads=playerStrip(),state=turnStatus();
  let by=tr('Seřadit podle barvy','Por color'),bn=tr('Seřadit podle čísla','Por número');
- app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+(s.demo?icon('hint','hint',tr('Nápověda','Pista')):'')+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+drawButton()+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
+ app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+(s.demo?icon('hint','hint',tr('Nápověda','Pista')):'')+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="turnStrip" role="status"><b id="turnBadge" class="'+(state.mine?'mine':'')+'"><i aria-hidden="true"></i><span>'+esc(state.label)+'</span></b><span class="'+(state.opened?'unlocked':'')+'">'+state.right+'</span></div><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+drawButton()+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
  if(bot)document.querySelectorAll('#controls button,[data-act=hint]').forEach(x=>x.disabled=true);
  $('[data-act=undo]').disabled=bot||!historySteps.length;
  layout();statusLine();$('#table').scrollTo(left,top);$('#rackScroll').scrollLeft=rx;
@@ -337,7 +363,7 @@ function statusLine(){
  let txt='',context='',open=current(s).open,i=d.board.findIndex(a=>a.includes(sel[0]));
  if(sending.has(rec))txt=tr('Odesílám…','Enviando…');
  else if(offline.has(rec))txt=tr('Bez spojení · zkouším znovu','Sin conexión · reintentando');
- else if(waiting(rec))txt=tr('Na tahu · ','Turno de ')+current(s).n;
+ else if(waiting(rec))txt=tr('Čekáš na soupeře','Esperando al rival');
  else if(busy())txt=msg('busy');
  else if(sel.length){
   txt=tr('Vybráno · ','Elegidas · ')+sel.length;
@@ -346,7 +372,7 @@ function statusLine(){
  }else if(d.board.some(a=>!meld(a)))txt=tr('Neplatná řada','Grupo no válido');
  else if(!open)txt=tr('Vyloženo ','En mesa ')+sum(d.board.slice(s.board.length).map(meld))+' / 30';
  else if(d.h.length<current(s).h.length)txt=tr('Vyloženo · ','Jugadas · ')+(current(s).h.length-d.h.length);
- else txt=tr('Na tahu · ','Turno de ')+current(s).n;
+ else txt=tr('Přidej kámen nebo lízni.','Añade una ficha o roba.');
  $('#info').textContent=txt;
  if(s.mode==='bot'&&busy())$('#info').innerHTML=msg('busy').replace('…','<span class="thinking"><i>.</i><i>.</i><i>.</i></span>');
  $('#context').innerHTML=context;
@@ -467,7 +493,7 @@ function advance(next){
  closeBox();s=next;rec.s=s;delete rec.d;save();sel=[];historySteps=[];d=draft(s);
  if(s.end)return finishScene(turn);
  if(s.mode==='local'||s.mode==='mail'){
-  const pass=()=>s.mode==='local'?curtain():mail();
+  const pass=()=>{if(s.mode==='local'){curtain();playCue('turn',.12)}else mail()};
   if(!turn?.opening||!motionOK())return pass();
   const game=$('#game'),state=s;
   game.inert=true;gleam(turn);
@@ -482,6 +508,7 @@ function botPlay(){
   if(modal.open){botPlay();return}
   let next=suggest(s,d),n=next?d.h.length-next.h.length:0,pass=!s.bag.length;
   advance(finish(s,next||d,!next));
+  if(!s.end)turnNotice(next ? .78 : .48);
   if(!s.end&&next)clatter(n,.37);
   if(!s.end&&!next&&!pass)opponentDraw(1);
   if(!s.end)toast(next?tr('Počítač vyložil ','La máquina ha jugado ')+n:pass?tr('Počítač pasoval.','La máquina ha pasado.'):tr('Počítač si lízl.','La máquina ha robado.'))

@@ -327,3 +327,27 @@ dialog:has(>.drawPreview:only-child){
   47%,78%{transform:translateY(-16%) rotate(168deg)}
  }
 }
+
+.player{gap:.32em;padding-inline:5px}
+.player .opened,.unlocked{color:#8af5d6}
+.player strong{font-size:.9em}
+#turnStrip{display:flex;align-items:center;justify-content:center;gap:16px;flex-shrink:0;padding:4px 10px 6px;background:#141518;color:#e5dacc;font-size:14px;line-height:1.25}
+#turnBadge{display:flex;align-items:center;min-width:0;gap:7px;padding:4px 12px;border-radius:20px;background:#303135;color:var(--cream)}
+#turnBadge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#turnBadge.mine{background:#83f0d0;color:#0c2821}
+#turnBadge i{display:none}
+#turnBadge.mine i{display:flex;gap:2px;flex-shrink:0}
+#turnBadge i:before,#turnBadge i:after{content:'';width:8px;height:11px;border-radius:50%;background:radial-gradient(circle at 54% 60%,#151616 2.4px,#fff 2.8px);box-shadow:0 0 0 1px #10372c}
+#turnStrip>span{flex-shrink:0}
+#game.finishing #turnStrip{visibility:hidden}
+@media(max-width:520px),(max-height:500px){
+ #turnStrip{font-size:13px;gap:8px;padding:3px 6px}
+ #turnBadge{padding:4px 8px}
+}
+@media(max-width:355px){#turnStrip{font-size:12px;gap:5px}#turnBadge{padding:4px 6px;gap:5px}.player{padding-inline:3px;gap:3px}}
+@media(prefers-reduced-motion:no-preference){
+ #turnBadge.peek i{animation:wakeUp .85s ease-out}
+ #turnBadge.peek i:before,#turnBadge.peek i:after{animation:lookAround 1.4s ease-in-out}
+ @keyframes wakeUp{0%,34%{transform:scaleY(.08)}53%{transform:scale(1.38) rotate(-8deg)}80%{transform:scale(.91)}}
+ @keyframes lookAround{0%,40%{background-position:0 0}52%{transform:translateX(-2px)}76%{transform:translateX(2px)}90%{transform:scaleY(.1)}}
+}

@@ -1,14 +1,14 @@
 # kupmirum
 
-## Verze 0.8
+## Verze 0.8.1
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
 ## Hraní
-- Na televizi otevři https://rascalvista.github.io/kupmirum/tv/ a vyber 2–4 hráče. Všichni načtou stejný QR kód. TV ukazuje jen potvrzené tahy a počty kamenů.
+- Na televizi otevři https://rascalvista.github.io/kupmirum/tv/ a vyber 2–4 hráče. Všichni načtou stejný QR kód. TV ukazuje jen potvrzené tahy a jména hráčů.
 - Proti počítači, na jednom zařízení pro 2–4 hráče, nebo na dálku. Nápověda se žárovkou je dostupná jen ve cvičení Na jeden tah (Výzva). K vyložení všech 14 kamenů stačí stávající stůl a stojánek.
 - V online hře pošli pozvánku ze hry všem spoluhráčům jednou. Odkaz dovolí komukoli obsadit volné místo. Návrat do hry vyžaduje stejný prohlížeč a zachované úložiště. Přístup vyprší po 90 dnech nečinnosti. Vypršené partie se mažou po dávkách při založení další hry.
-- Tahy ověřuje samostatný Cloudflare Worker s D1. Klient dostává během hry jen svůj stojánek a počty ostatních kamenů. Při zavřené stránce nechodí oznámení. Aplikaci po návratu otevři znovu.
+- Tahy ověřuje samostatný Cloudflare Worker s D1. Klient dostává během hry jen pouze svůj stojánek. Při zavřené stránce nechodí oznámení. Aplikaci po návratu otevři znovu.
 - Staré partie založené přes KMR1 lze dohrát přes Připojit se. Tyto staré kódy obsahují všechny stojánky.
 - Partie se ukládají do místního úložiště prohlížeče včetně rozpracovaného tahu. Při změně adresy, prohlížeče či zařízení se historie nepřenese. V soukromém režimu nebo při otevírání místních souborů záleží na chování konkrétního prohlížeče.
 - Kameny lze přetahovat za okraj řady nebo mezi sousedy. Žlutá čára ukazuje místo vložení. Při načtení staré partie se odkrytý kámen vrátí na dno zásoby.

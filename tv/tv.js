@@ -15,7 +15,7 @@ function render(){
  $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
  $('turn').textContent=$('left').textContent='';
  if(!room){
-  $('state').textContent='KupMiRum · 0.8';
+  $('state').textContent='KupMiRum · 0.8.1';
   main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
   var buttons=$('choose').children;
   for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
@@ -24,11 +24,11 @@ function render(){
  if(!data||!data.ready){
   var names=data?data.players.filter(function(p){return p.n}).map(function(p){return esc(p.n)}):[];
   main.innerHTML='<div id="join"><canvas id="code"></canvas><article><h1>'+tr('Načti QR kód','Escanea el QR')+'</h1><p>'+tr('Všichni načtěte stejný kód a zadejte jméno. První připojený začíná.','Escanead el mismo código y escribid vuestro nombre. Empieza quien entre primero.')+'</p><h2>'+tr('Hráči','Jugadores')+' · '+names.length+' / '+room.count+'</h2><p id="names">'+names.join(' · ')+'</p></article></div>';
-  drawQR('https://rascalvista.github.io/kupmirum/?v=tv08#join='+room.id+'.'+room.key+'.tv'+room.count);
+  drawQR('https://rascalvista.github.io/kupmirum/?v=tv081#join='+room.id+'.'+room.key+'.tv'+room.count);
   return
  }
  var active=data.t%data.players.length;
- main.innerHTML='<div id="players">'+data.players.map(function(p,i){return '<div class="'+(!data.end&&active===i?'on':'')+'"><b>'+esc(p.n)+'</b><span>'+p.count+'</span></div>'}).join('')+'</div><div id="board"></div><div id="end"></div>';
+ main.innerHTML='<div id="players">'+data.players.map(function(p,i){return '<div class="'+(!data.end&&active===i?'on':'')+'"><b>'+esc(p.n)+'</b></div>'}).join('')+'</div><div id="board"></div><div id="end"></div>';
  $('left').textContent=tr('V zásobě · ','Reserva · ')+data.left;
  if(data.end){
   var low=Math.min.apply(null,data.players.map(function(p){return p.points}));

@@ -1,6 +1,6 @@
 // One mono WAV, embedded at build time. Cue positions are seconds.
 const cues={tap:[0,.14,.53],knock:[.14,.16,.51],clack:[.30,.14,.33],
- slide:[.44,.40,.48],mix:[.84,.90,.38],lick:[1.74,.36,.56]};
+ slide:[.44,.40,.48],mix:[.84,.90,.38],lick:[1.74,.36,.56],turn:[2.10,.70,.78]};
 let sounds,voiceBus,clickIndex=0;
 function enableAudio(){
  if(!db.sound)return;
