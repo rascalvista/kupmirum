@@ -254,3 +254,30 @@ dialog:has(>.drawPreview:only-child){
  }
  @keyframes drawRays{0%,30%{opacity:0;transform:scale(.6) rotate(-12deg)}75%{opacity:1}100%{opacity:.7;transform:scale(1)}}
 }
+.tools .drawAction{position:relative;overflow:hidden;isolation:isolate}
+.tools .drawAction .tongue{
+ position:absolute;bottom:-2px;left:55%;width:auto;height:114%;pointer-events:none;
+ transform-origin:50% 100%;transform:translate(-50%,105%)
+}
+.drawAction.licking .tongue{animation:lick .6s ease-in-out both}
+.drawAction.licking:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(112deg,transparent 37%,#ffffff66 49%,transparent 60%);
+ animation:glisten .42s .17s ease-out both
+}
+@keyframes lick{
+ 0%{transform:translate(-62%,140%) rotate(-24deg)}
+ 34%{transform:translate(-56%,14%) rotate(-19deg)}
+ 51%{transform:translate(-45%,10%) rotate(2deg) scaleX(1.07)}
+ 72%{transform:translate(-37%,21%) rotate(24deg)}
+ 100%{transform:translate(-28%,140%) rotate(15deg)}
+}
+@keyframes glisten{from{transform:translateX(-90%)}to{transform:translateX(90%)}}
+@media(max-width:390px){
+ :lang(es) .tools button{padding-inline:6px}
+ :lang(es) .tools .drawAction{font-size:15px}
+}
+@media(max-width:350px){
+ :lang(es) .drawAction svg:first-child{display:none}
+ :lang(es) .tools{gap:3px}
+}

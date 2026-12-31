@@ -24,3 +24,14 @@ for(const mode of ['local','bot','net']){
  if(timer){timer.fn();assert(!modal.open)}
 }
 console.log('Draw previews OK');
+const game={isConnected:true},button={classList:{add(){},remove(){}}},tasks=[];
+vm.runInNewContext(code+`
+ db.lang='es';s={bag:[0],board:[]};d={board:[]};
+ assert(drawButton().includes('Chupanza'));
+ let calls=0;commit=()=>calls++;
+ lickAndDraw();lickAndDraw();
+ assert.equal(calls,0);assert.equal(tasks.length,1);
+ tasks.shift()();assert.equal(calls,1);
+ s.bag=[];assert(!drawButton().includes('tongue'));
+ lickAndDraw();assert.equal(calls,2);
+`,{assert,tasks,navigator:{language:'es'},document:{querySelector:q=>q==='#game'?game:button},matchMedia:()=>({matches:false}),setTimeout:fn=>tasks.push(fn)});

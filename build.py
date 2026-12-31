@@ -21,5 +21,5 @@ html=''' <!doctype html>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'''+read("core.js")+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.6.2'
+version='0.6.3'
 Path('index.html').write_text(html.replace('APP_VERSION',version))
