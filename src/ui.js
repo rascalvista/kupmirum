@@ -10,11 +10,6 @@ const icon=(a,k,title)=>btn(a,ic(k),'icon','aria-label="'+title+'" title="'+titl
 function save(){
  try{localStorage.setItem('kmr-01',JSON.stringify(db));persist=true}catch{persist=false;toast(tr('Ukládání v tomto prohlížeči není dostupné.','Este navegador no permite guardar.'))}
 }
-function tone(high=false){
- if(!db.sound)return;
- try{soundCtx??=new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume();
- let t=soundCtx.currentTime,o=soundCtx.createOscillator(),v=soundCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(high?790:530,t);o.frequency.exponentialRampToValueAtTime(high?470:220,t+.05);v.gain.setValueAtTime(.13,t);v.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(v).connect(soundCtx.destination);o.start();o.stop(t+.09)}catch{}
-}
 function toast(txt){clearTimeout(timeout);notice.textContent=txt;timeout=setTimeout(()=>notice.textContent='',3200)}
 function dialog(title,content){
  modal.innerHTML='<header class="line spread"><h2>'+title+'</h2>'+icon('close','close',tr('Zavřít','Cerrar'))+'</header>'+content;
@@ -67,6 +62,7 @@ function startGame(g,seat=0){
  let r={s:g,seat};db.games.unshift(r);save();openGame(r,true)
 }
 function openGame(r,fresh=false,turn=null){
+ const dealing=fresh&&!r.s.t&&(!network(r)||r.ready)&&!r.s.end&&(!r.d||rec!==r);
  closeBox();rec=r;s=r.s;zoom=false;historySteps=[];sel=[];d=r.d||draft(s);
  if(network(r)&&!s.end){
   if(!fresh)refreshRoom(r);
@@ -80,6 +76,21 @@ function openGame(r,fresh=false,turn=null){
   if(seat!==r.seat)turn={seat,ids:s.last}
  }
  render(false,{turn,replay:!!turn});
+ if(dealing){
+  playCue('mix');tileClick(.94,.74);
+  if(motionOK()){
+   const stones=Array.from(document.querySelectorAll('#rack .tile'));
+   stones.forEach((stone,i)=>{
+    const late=i===stones.length-1;
+    stone.animate(late?[
+     {transform:'translateY(-28%) rotate(18deg)',opacity:0},
+     {transform:'rotate(12deg)',opacity:1,offset:.34},
+     {transform:'rotate(12deg)',offset:.68},{transform:'rotate(-4deg)',offset:.88},{transform:'none'}
+    ]:[{transform:'translateY(-25%) rotate(-7deg)',opacity:0},{transform:'none',opacity:1}],
+    {duration:late?470:210,delay:late?580:i*35,fill:'backwards',easing:'ease-out'})
+   })
+  }
+ }
  if(s.mode==='bot'&&s.t%2)botPlay()
 }
 function join(){
@@ -175,6 +186,7 @@ function finishScene(turn){
  const start=(s.mode==='local'||turn.seat===rec.seat)?120:900;
  setTimeout(()=>{
   if(!game.isConnected||s!==state)return;
+  tileClick(.20,1.12);clatter(5,.49);
   last?.animate([{transform:'translateY(-28%) scale(1.24)'},{transform:'scale(1.08,.91)',offset:.64},{transform:'none'}],{duration:320,easing:'ease-in'});
   stones.forEach((stone,i)=>stone.animate([
    {transform:'none'},{transform:'translateY(-21%) rotate(-4deg)',offset:.43},{transform:'none'}
@@ -348,14 +360,18 @@ function persistDraft(){
 function apply(next,fx={}){
  if(same(d,next)){sel=[];statusLine();return}
  historySteps.push(d);if(historySteps.length>80)historySteps.shift();
- d=next;sel=[];tone();persistDraft();render(true,fx)
+ d=next;sel=[];
+ if(fx.sort){playCue('slide',0,.76);clatter(5,.25)}
+ else if(fx.split){playCue('slide',0,.9,1.15);clatter(2,.24)}
+ else clatter(fx.drop?.length||1,.18);
+ persistDraft();render(true,fx)
 }
 function choose(x){
  let onTable=!d.h.includes(x);
  if(sel.includes(x)){sel=sel.filter(y=>y!==x);statusLine();return}
  if(onTable&&!current(s).open&&s.board.flat().includes(x))return toast(msg('locked'));
  if(sel.length&&(onTable||!d.h.includes(sel[0]))){move(sel,onTable?'board':'rack',x);return}
- sel.push(x);statusLine()
+ sel.push(x);tileClick(0,.4);statusLine()
 }
 function propose(xs,where,target=null,right=true,dragged=false){
  if(!xs.length)return toast(tr('Nejdřív vyber kámen.','Primero elige una ficha.'));
@@ -401,11 +417,12 @@ function hint(){
  apply(advice,{hint:true});toast(tr('Návrh můžeš upravit nebo vrátit.','Puedes cambiar o deshacer la sugerencia.'))
 }
 function lickAndDraw(){
- if(!s.bag.length||!same(d.board,s.board)||matchMedia('(prefers-reduced-motion: reduce)').matches)return commit(true);
+ if(!s.bag.length||!same(d.board,s.board))return commit(true);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){playCue('lick',0,.83);return commit(true)}
  const game=$('#game'),button=$('.drawAction'),turn=s;
  if(!button||game.inert)return;
  game.inert=true;
- button.classList.add('licking');
+ button.classList.add('licking');playCue('lick',.09,1,.87);
  setTimeout(()=>{
   game.inert=false;
   button.classList.remove('licking');
@@ -419,14 +436,16 @@ function commit(draw){
  }
  if(network(rec))return sendTurn(draw);
  const drawn=draw?s.bag[s.bag.length-1]:undefined;
- tone(true);advance(finish(s,d,draw));
+ if(!draw&&!s.end)tileClick();
+ advance(finish(s,d,draw));
  if(drawn!==undefined)showDraw(drawn)
 }
 function showDraw(x){
  const manual=s.mode==='local'||s.mode==='mail';
+ tileClick(.36,.88);
  const title=tr('Ližba','Chupanza');
  const content='<p class="eyebrow">'+drawEmblem+title+'</p>'+
-  '<span class="drawStage"><span class="drawFlip">'+
+  '<span class="drawStage"><span class="drawFlip'+(suit(x)===4?' acrobat':'')+'">'+
   '<span class="drawBack" aria-hidden="true"><svg viewBox="0 0 60 90" fill="none" stroke="currentColor"><path d="M30 4 56 45 30 86 4 45Z M30 12 51 45 30 78 9 45Z"/><circle cx="30" cy="45" r="15"/><path fill="currentColor" d="M30 24Q31 43 43 45Q31 47 30 66Q29 47 17 45Q29 43 30 24Z"/></svg></span>'+
   tile(x,'',true)+'</span></span>';
  if(s.mode==='mail'){
@@ -463,8 +482,20 @@ function botPlay(){
   if(modal.open){botPlay();return}
   let next=suggest(s,d),n=next?d.h.length-next.h.length:0,pass=!s.bag.length;
   advance(finish(s,next||d,!next));
+  if(!s.end&&next)clatter(n,.37);
+  if(!s.end&&!next&&!pass)opponentDraw(1);
   if(!s.end)toast(next?tr('Počítač vyložil ','La máquina ha jugado ')+n:pass?tr('Počítač pasoval.','La máquina ha pasado.'):tr('Počítač si lízl.','La máquina ha robado.'))
  },750)
+}
+function opponentDraw(seat){
+ playCue('lick',.06,.53,1.15);
+ if(!motionOK())return;
+ const label=document.querySelectorAll('.player')[seat];
+ if(!label)return;
+ const face=document.createElement('span');
+ face.className='raspberry';face.setAttribute('aria-hidden','true');
+ face.innerHTML=tongue;label.append(face);
+ setTimeout(()=>face.remove(),900)
 }
 function magnify(cx,cy){
  let table=$('#table'),r=table.getBoundingClientRect(),x=(cx??(r.x+r.width/2))-r.x,y=(cy??(r.y+r.height/2))-r.y;
@@ -481,7 +512,7 @@ function act(a){
  switch(key){
   case 'cs':case 'es':db.lang=a;save();menu();break;
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
-  case 'audio':db.sound=!db.sound;save();tone();if($('#game'))toolsMenu();else menu();break;
+  case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
   case 'close':closeBox();break;
   case 'home':menu();break;
@@ -505,7 +536,7 @@ function act(a){
   case 'split':split();break;
 
   case 'reset':closeBox();reset();break;
-  case 'undo':if(historySteps.length){d=historySteps.pop();sel=[];persistDraft();render(true,{undo:true})}break;
+  case 'undo':if(historySteps.length){playCue('slide',0,.7,1.32);d=historySteps.pop();sel=[];persistDraft();render(true,{undo:true})}break;
   case 'zoom':magnify();break;
   case 'number':case 'color':{
    let next=copy(d);
@@ -591,6 +622,7 @@ app.addEventListener('pointermove',e=>{
   if(a.tile===null)return;
   a.xs=sel.includes(a.tile)?sel.slice():[a.tile];
   if(a.pan)return;
+  playCue('slide',0,.58,1.38);
   let ghost=document.createElement('div');ghost.id='ghost';ghost.style.setProperty('--s',Math.max(38,Math.min(74,a.width))+'px');
   if(!a.touch)ghost.style.transform='translate(-50%,-50%) rotate(-4deg)';
   document.body.classList.add('carrying');
@@ -649,5 +681,9 @@ document.addEventListener('keydown',e=>{if(modal.open||!$('#game')||$('#game').i
  if(e.key==='Escape'){if(sel.length){sel=[];statusLine()}else toolsMenu()}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();act('undo')}
 });
+// iOS needs a user gesture before deferred sounds can play.
+document.addEventListener('pointerup',enableAudio,true);
+document.addEventListener('keydown',enableAudio,true);
+document.addEventListener('click',enableAudio,true);
 menu();
 startNetwork();

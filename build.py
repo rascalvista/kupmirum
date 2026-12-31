@@ -8,6 +8,7 @@ for f in sorted(src.glob('*.woff')):
  weight=700 if '700' in f.name else 400
  fonts+="@font-face{font-family:%s;font-weight:%d;src:url(data:font/woff;base64,%s) format('woff');font-display:swap}\n"%(name,weight,base64.b64encode(f.read_bytes()).decode())
 logo=read('logo.svg')
+audio=read('audio.js').replace('FOLEY_WAV',base64.b64encode((src/'foley.wav').read_bytes()).decode())
 html=''' <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +20,7 @@ html=''' <!doctype html>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>'''+fonts+read('style.css')+'''</style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
-<script>'''+read("core.js")+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
+<script>'''+read("core.js")+'\n'+audio+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.7'
+version='0.7.1'
 Path('index.html').write_text(html.replace('APP_VERSION',version))

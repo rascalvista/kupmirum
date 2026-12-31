@@ -1,6 +1,6 @@
 # kupmirum
 
-## Verze 0.7
+## Verze 0.7.1
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
@@ -13,6 +13,8 @@
 - Kameny lze přetahovat za okraj řady nebo mezi sousedy. Žlutá čára ukazuje místo vložení. Při načtení staré partie se odkrytý kámen vrátí na dno zásoby.
 
 ## Vývoj
+Zvuky ve `src/foley.wav` se při sestavení vloží do HTML. Hlasitosti a začátky jednotlivých efektů jsou v `src/audio.js`. Test zvuků spustíš příkazem `node tests/audio.test.js`.
+
 Spusť `python3 build.py` pro sestavení jednoho HTML souboru a `node tests/core.test.js` pro testy pravidel a simulace (Node 24). Další testy spustíš příkazy `node tests/drag.test.js`, `node tests/draw.test.js` a `node tests/motion.test.js`. Sestavení používá jen standardní knihovnu Pythonu 3. Písma Barlow Condensed a DM Sans mají licence OFL v adresáři src a v sestaveném souboru.
 
 ## GitHub Pages

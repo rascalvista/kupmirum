@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const core=require('../src/core'),ui=fs.readFileSync('src/ui.js','utf8');
 const use=(a,b)=>ui.slice(ui.indexOf(a),ui.indexOf(b));
-const ctx={...core,assert};
+const ctx={...core,assert,tileClick(){},clatter(){}};
 vm.runInNewContext(use('function turnEffects','function finishScene')+use('function hint()','function lickAndDraw'),ctx);
 for(let count=2;count<=4;count++){
  const s=core.deal(core.seq(count).map(String),'local','test');

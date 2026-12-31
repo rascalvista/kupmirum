@@ -79,11 +79,15 @@ function receive(r,data){
  const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
   ?next.find(x=>!hand.includes(x)):undefined;
  const turn=turnEffects(r.s,data.s);
+ const seat=r.s.t%r.s.players.length;
+ const rivalDraw=r.ready&&seat!==r.seat&&data.s.t===r.s.t+1&&data.s.bag.length<r.s.bag.length;
  Object.assign(r,data);delete r.d;save();
  if(rec===r){
   cancelDrag();openGame(r,true,turn);
   if(drawn!==undefined)showDraw(drawn);
-  if(!waiting(r)&&!r.s.end)tone(true)
+  if(!r.s.end&&rivalDraw)opponentDraw(seat);
+  else if(turn&&turn.seat!==r.seat&&!r.s.end)clatter(turn.ids.length,.37);
+  else if(!waiting(r)&&!r.s.end&&r.s.t)tileClick(.1)
  }else if(!rec&&!modal.open)menu()
 }
 async function refreshRoom(r){
@@ -108,7 +112,7 @@ async function sendTurn(draw){
  sending.add(r);r.d=copy(d);save();render(true);
  try{
   const data=await requestTurn('play',r.s.id,r.key,{rev:r.rev,draw,d:r.d});
-  sending.delete(r);offline.delete(r);receive(r,data);tone(true)
+  sending.delete(r);offline.delete(r);receive(r,data);if(!draw)tileClick()
  }catch(e){
   sending.delete(r);offline.add(r);
   if(rec===r){render(true);toast(netError(e))}

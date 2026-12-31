@@ -308,3 +308,22 @@ dialog:has(>.drawPreview:only-child){
  animation:goldSweep .51s var(--sweep) ease-in-out both}
  @keyframes goldSweep{from{background-position:100% 0}to{background-position:0 0}}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ .drawFlip.acrobat{animation:acrobat .82s cubic-bezier(.27,.12,.28,1) both}
+ @keyframes acrobat{
+  0%,12%{transform:rotateY(-180deg) scale(.8)}
+  38%{transform:translateY(-9%) rotateY(0deg) rotateZ(10deg) scale(.85)}
+  68%{transform:translateY(-13%) rotateZ(345deg) scale(.9)}
+  85%{transform:translateY(3%) rotateZ(364deg) scale(1.04,.94)}
+  100%{transform:rotateZ(360deg)}
+ }
+ .player{position:relative}
+ .raspberry{position:absolute;top:100%;left:50%;width:32px;height:36px;overflow:hidden;pointer-events:none;z-index:5;transform:translateX(-50%)}
+ .raspberry svg{width:24px;display:block;margin:auto;transform-origin:50% 50%;animation:tease .74s both}
+ @keyframes tease{
+  0%,100%{transform:translateY(-110%) rotate(180deg)}
+  32%,63%{transform:translateY(-7%) rotate(192deg)}
+  47%,78%{transform:translateY(-16%) rotate(168deg)}
+ }
+}

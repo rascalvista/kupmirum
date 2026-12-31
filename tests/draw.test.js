@@ -5,9 +5,9 @@ assert(!ui.includes('Praha × Madrid'));
 const code=read('core')+'\n'+read('online')+'\n'+ui.slice(0,ui.indexOf('function botPlay()'));
 for(const mode of ['local','bot','net']){
  const app={},modal={showModal(){this.open=true},close(){this.open=false}},timers=[];
- const ctx={lastTap:null,crypto:require('node:crypto').webcrypto,assert,mode,appNode:app,box:modal,navigator:{language:'cs'},document:{querySelector:q=>q==='#app'?app:q==='#modal'?modal:{}},setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout(){}};
+ const ctx={playCue(){},tileClick(){},lastTap:null,crypto:require('node:crypto').webcrypto,assert,mode,appNode:app,box:modal,navigator:{language:'cs'},document:{querySelector:q=>q==='#app'?app:q==='#modal'?modal:{}},setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout(){}};
  vm.runInNewContext(code+`
- tone=save=render=settle=botPlay=cancelDrag=()=>{};
+ save=render=settle=botPlay=cancelDrag=()=>{};
  s=deal(['A','B'],mode,'Game');d=draft(s);
  rec={s,ready:true,seat:0,rev:1};db.games=[rec];
  const x=s.bag.at(-1);
@@ -34,4 +34,4 @@ vm.runInNewContext(code+`
  tasks.shift()();assert.equal(calls,1);
  s.bag=[];assert(!drawButton().includes('tongue'));
  lickAndDraw();assert.equal(calls,2);
-`,{assert,tasks,navigator:{language:'es'},document:{querySelector:q=>q==='#game'?game:button},matchMedia:()=>({matches:false}),setTimeout:fn=>tasks.push(fn)});
+`,{assert,tasks,navigator:{language:'es'},document:{querySelector:q=>q==='#game'?game:button},playCue(){},matchMedia:()=>({matches:false}),setTimeout:fn=>tasks.push(fn)});
