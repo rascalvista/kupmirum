@@ -212,3 +212,11 @@ input[type=checkbox]{accent-color:var(--gold);height:18px;width:18px;margin:0}
  @keyframes win{from{transform:translateY(25px) rotate(12deg) scale(.5);opacity:0}}
  @keyframes rain{0%{opacity:0}12%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(400deg)}}
 }
+.room{width:min(420px,100%);display:grid;justify-items:center;gap:14px;overflow-wrap:anywhere}
+.room h2{font-size:clamp(26px,5vw,44px);line-height:1.04;letter-spacing:-.04em}
+.room .eyebrow{color:var(--gold)}
+.room .line{flex-wrap:wrap;justify-content:center}
+#roomLink{color:var(--grey);font-size:16px}
+#syncState:empty{display:none}
+#names label:only-child,#names label:first-child:has(+label[hidden]){grid-column:1/-1}
+@media(max-height:450px){.room{gap:7px}.room p{font-size:14px}.room h2{font-size:22px}}

@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q),app=$('#app'),modal=$('#modal'),notice=$('#notice');
 let db={lang:navigator.language.startsWith('es')?'es':'cs',games:[],sound:true},persist=true;
-try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
+try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>r.s?.mode==="net"?r.key&&r.invite&&r.s.players?.[r.seat]:valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
 const tr=(a,b)=>db.lang==='es'?b:a, esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rec=null,s=null,d=null,sel=[],historySteps=[],zoom=false,timeout,botTimer,drag=null,soundCtx;
 const icons={plus:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19L19 5',more:'M4 12h.2M12 12h.2M20 12h.2',menu:'M3 6h18M3 12h18M3 18h18',undo:'M9 5l-6 6 6 6M4 11h10q7 0 7 8',expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',shrink:'M9 4v5H4M15 4v5h5M15 20v-5h5M4 15h5v5',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6',hint:'M9 17h6M10 21h4M9 14C0 5 10 0 15 4q6 4 0 10',reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',join:'M10 5h10v14H10M3 12h11M10 8l4 4-4 4',split:'M12 3v18M3 8h5v8H3ZM16 8h5v8h-5Z'};
@@ -24,8 +24,8 @@ function closeBox(){modal.close();modal.innerHTML=''}
 function finishBtns(content){return '<div class="line end">'+content+'</div>'}
 function help(){
  dialog(tr('Jak hrát','Cómo jugar'),tr(
- '<p>Vyhraje, kdo první vyloží všech 14 kamenů i všechny další, které si lízl.</p><h3>Řady a skupiny</h3><p>Poskládej alespoň tři po sobě jdoucí čísla stejné barvy (1 až 13), nebo tři až čtyři stejná čísla různých barev. Fialový žolík nahrazuje libovolný kámen.</p><h3>První vyložení</h3><p>Vylož ze svého stojánku aspoň 30 bodů najednou. Žolík se počítá za číslo, které zastupuje. Od příštího tahu můžeš rozpojovat i cizí řady. Musíš přidat aspoň jeden vlastní kámen a na stole nechat jen platné kombinace.</p><h3>Ovládání</h3><p>Klepnutím vyber kameny ve stojánku a klepni na stůl nebo na cílovou řadu. Kámen můžeš i přetáhnout. Mezi vlastními kameny měň pořadí tažením. Dlouhý stojánek posouvej do stran, pro přesun kamene začni tahem nahoru. Na stole klepni na kámen a zvol Rozdělit, pokud chceš tímto kamenem začít novou řadu. Dvojklepnutím na stůl přiblížíš detail. Při zvětšení posouvej stůl za volné místo.</p><h3>Konec tahu</h3><p>Potvrď vyložení, nebo si lízni jeden kámen. Když dojde zásoba a všichni po sobě pasují, vyhrává nejnižší součet v ruce. Žolík v ruce má 30 bodů.</p><h3>Na dálku</h3><p>Po tahu pošli celý kód dalšímu hráči. Ten ho vloží přes Přijmout tah a po svém tahu pošle nový kód dál. Výsledek pošlete všem. Kód obsahuje celou partii včetně stojánků, hrajte s lidmi, kterým věříte.</p>',
- '<p>Gana quien se quede sin fichas. Empiezas con 14.</p><h3>Escaleras y grupos</h3><p>Forma una escalera de tres o más números consecutivos del mismo color (del 1 al 13), o junta tres o cuatro fichas del mismo número y distinto color. El comodín violeta sustituye a cualquier ficha.</p><h3>Primera jugada</h3><p>Baja al menos 30 puntos de tu mano en un turno. El comodín vale lo que representa. A partir del siguiente turno puedes reorganizar la mesa. Debes añadir al menos una ficha tuya y dejar todas las combinaciones válidas.</p><h3>Controles</h3><p>Toca las fichas del atril y después la mesa o un grupo. También puedes arrastrar fichas y reordenarlas en el atril. Si el atril está lleno, desliza en horizontal para desplazarte y hacia arriba para mover una ficha. Para dividir un grupo, toca la primera ficha de la nueva serie y pulsa Dividir. Toca dos veces la mesa para ampliar. Desliza desde un hueco para desplazarte.</p><h3>Fin del turno</h3><p>Confirma la jugada o roba una ficha. Si no quedan fichas y todos pasan seguidos, gana quien tenga menos puntos en la mano. Cada comodín vale 30.</p><h3>A distancia</h3><p>Envía el código completo a quien le toque. Debe pegarlo en Recibir turno y pasar el código nuevo al siguiente jugador. Compartid el resultado final con todos. El código incluye todas las manos, jugad con personas de confianza.</p>')+finishBtns(btn('close',tr('Rozumím','Entendido'),'primary')))
+ '<p>Vyhraje, kdo první vyloží všech 14 kamenů i všechny další, které si lízl.</p><h3>Řady a skupiny</h3><p>Poskládej alespoň tři po sobě jdoucí čísla stejné barvy (1 až 13), nebo tři až čtyři stejná čísla různých barev. Fialový žolík nahrazuje libovolný kámen.</p><h3>První vyložení</h3><p>Vylož ze svého stojánku aspoň 30 bodů najednou. Žolík se počítá za číslo, které zastupuje. Od příštího tahu můžeš rozpojovat i cizí řady. Musíš přidat aspoň jeden vlastní kámen a na stole nechat jen platné kombinace.</p><h3>Ovládání</h3><p>Klepnutím vyber kameny ve stojánku a klepni na stůl nebo na cílovou řadu. Kámen můžeš i přetáhnout. Mezi vlastními kameny měň pořadí tažením. Dlouhý stojánek posouvej do stran, pro přesun kamene začni tahem nahoru. Na stole klepni na kámen a zvol Rozdělit, pokud chceš tímto kamenem začít novou řadu. Dvojklepnutím na stůl přiblížíš detail. Při zvětšení posouvej stůl za volné místo.</p><h3>Konec tahu</h3><p>Potvrď vyložení, nebo si lízni jeden kámen. Když dojde zásoba a všichni po sobě pasují, vyhrává nejnižší součet v ruce. Žolík v ruce má 30 bodů.</p><h3>Online</h3><p>Založ partii a pošli odkaz všem spoluhráčům. Po připojení posledního hráče začíná zakladatel. Odeslat i Ližba předají tah automaticky. Hru můžeš zavřít. Vrať se ve stejném prohlížeči přes Moje partie. Po 90 dnech bez tahu přístup vyprší. Staré zprávy KMR1 otevřeš přes Připojit se.</p>',
+ '<p>Gana quien se quede sin fichas. Empiezas con 14.</p><h3>Escaleras y grupos</h3><p>Forma una escalera de tres o más números consecutivos del mismo color (del 1 al 13), o junta tres o cuatro fichas del mismo número y distinto color. El comodín violeta sustituye a cualquier ficha.</p><h3>Primera jugada</h3><p>Baja al menos 30 puntos de tu mano en un turno. El comodín vale lo que representa. A partir del siguiente turno puedes reorganizar la mesa. Debes añadir al menos una ficha tuya y dejar todas las combinaciones válidas.</p><h3>Controles</h3><p>Toca las fichas del atril y después la mesa o un grupo. También puedes arrastrar fichas y reordenarlas en el atril. Si el atril está lleno, desliza en horizontal para desplazarte y hacia arriba para mover una ficha. Para dividir un grupo, toca la primera ficha de la nueva serie y pulsa Dividir. Toca dos veces la mesa para ampliar. Desliza desde un hueco para desplazarte.</p><h3>Fin del turno</h3><p>Confirma la jugada o roba una ficha. Si no quedan fichas y todos pasan seguidos, gana quien tenga menos puntos en la mano. Cada comodín vale 30.</p><h3>Online</h3><p>Crea una partida y comparte el enlace. Cuando estéis todos, empieza quien la creó. Enviar y Robo pasan el turno automáticamente. Puedes cerrar la partida y volver desde Mis partidas en el mismo navegador. Caduca tras 90 días sin jugar. Usa Unirme para mensajes KMR1 anteriores.</p>')+finishBtns(btn('close',tr('Rozumím','Entendido'),'primary')))
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
@@ -36,26 +36,29 @@ function menu(){
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  clearTimeout(botTimer);closeBox();rec=s=d=null;sel=[];historySteps=[];zoom=false;
  document.documentElement.lang=db.lang;
- let games=db.games.map(({s:g,seat},i)=>{
- let turn=g.t%g.players.length,me=g.mode==='local'||seat===turn,tag=g.end?tr('Dohráno','Terminada'):me?tr('Na tahu · ','Turno de ')+esc(current(g).n):tr('Čekáš na tah · ','Esperando a ')+esc(current(g).n);
+ let games=db.games.map(({s:g,seat,ready},i)=>{
+ let turn=g.t%g.players.length,me=g.mode==='local'||seat===turn,tag=g.mode==='net'&&!ready?tr('Čekáme na hráče','Esperando jugadores')+' · '+g.players.filter(p=>p.n).length+'/'+g.players.length:g.end?tr('Dohráno','Terminada'):me?tr('Na tahu · ','Turno de ')+esc(current(g).n):tr('Čekáš na tah · ','Esperando a ')+esc(current(g).n);
  return '<div class="match">'+btn('open:'+i,mark+'<span class="fill"><strong>'+esc(g.title)+'</strong><small class="'+(me&&!g.end?'red':'')+'">'+tag+'</small></span>','fill')+icon('options:'+i,'more',tr('Správa partie','Opciones'))+'</div>'
  }).join('');
  const start=(a,name,detail)=>'<div class="match">'+btn(a,mark+'<span class="fill"><strong>'+name+'</strong><small>'+detail+'</small></span>','fill')+'</div>';
- app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+versionLabel()+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Přijmout tah','Recibir turno'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'</div></div>';
+ app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+versionLabel()+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Připojit se','Unirme'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'</div></div>';
  if(!persist)toast(tr('Hry se uloží jen do zavření stránky.','Las partidas se perderán al cerrar.'))
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
 function setup(){
- dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="mail">'+tr('Na dálku · posílat tahy','A distancia · enviar turnos')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32" placeholder="Praha × Madrid"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
+ dialog(tr('Nová hra','Nueva partida'),'<form id="setup"><label>'+tr('Režim','Modo')+'<select id="mode"><option value="net">'+tr('Online · na dálku','Online · a distancia')+'</option><option value="local">'+tr('Na jednom zařízení','En un dispositivo')+'</option><option value="bot">'+tr('Proti počítači','Contra la máquina')+'</option></select></label><p id="detail"></p><label>'+tr('Název partie','Nombre de la partida')+'<input id="title" maxlength="32" placeholder="Praha × Madrid"></label><label id="countLabel">'+tr('Počet hráčů','Jugadores')+'<select id="count"><option>2</option><option>3</option><option>4</option></select></label><div id="names">'+seq(4).map(i=>'<label>'+player(i)+'<input autocomplete="off" id="p'+i+'" maxlength="16" placeholder="'+player(i)+'"></label>').join('')+'</div>'+finishBtns('<button class="primary">'+tr('Rozdat','Repartir')+'</button>')+'</form>');
  function toggle(){
   let mode=$('#mode').value,bot=mode==='bot';
   $('#countLabel').hidden=bot;
-  $('#detail').textContent=mode==='mail'?tr('Začíná hráč 1. Po tahu pošli kód dalšímu hráči. Potřebuje vlastní přístup ke hře.','Empieza el jugador 1. Envía el código al siguiente jugador. Necesita su propia copia del juego.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
-  seq(4).forEach(i=>$('#p'+i).parentElement.hidden=i>=(bot?1:Number($('#count').value)))
+  $('#detail').textContent=mode==='net'?tr('Pošli jeden odkaz celé partě. Tahy se pak přenášejí samy.','Comparte un enlace con el grupo. Los turnos se envían automáticamente.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
+  seq(4).forEach(i=>$('#p'+i).parentElement.hidden=i>=(bot||mode==='net'?1:Number($('#count').value)));
+  $('#p0').parentElement.firstChild.textContent=mode==='net'?tr('Tvoje přezdívka','Tu apodo'):player(0);
+  $('#setup button').textContent=mode==='net'?tr('Vytvořit pozvánku','Crear invitación'):tr('Rozdat','Repartir')
  }
  $('#mode').onchange=$('#count').onchange=toggle;toggle();
  $('#setup').onsubmit=e=>{
   e.preventDefault();let mode=$('#mode').value,names=mode==='bot'?[$('#p0').value.trim()||you(),cpu()]:seq(+$('#count').value).map(i=>$('#p'+i).value.trim()||player(i));
+  if(mode==='net')return enter('create',{name:names[0],count:names.length,title:$('#title').value.trim()});
   if(new Set(names.map(x=>x.toLowerCase())).size!==names.length){$('#detail').textContent=tr('Každý potřebuje jiné jméno.','Usad nombres distintos.');return}
   startGame(deal(names,mode,$('#title').value.trim()||names.join(' × ').slice(0,55)))
  }
@@ -65,6 +68,10 @@ function startGame(g,seat=0){
 }
 function openGame(r,fresh=false){
  closeBox();rec=r;s=r.s;zoom=false;historySteps=[];sel=[];d=r.d||draft(s);
+ if(network(r)&&!s.end){
+  if(!fresh)refreshRoom(r);
+  if(!r.ready)return lobby(r);
+ }
  if(s.end)return result();
  if(s.mode==='mail'&&s.t%s.players.length!==r.seat)return mail();
  if(s.mode==='local'&&!fresh)return curtain();
@@ -72,9 +79,10 @@ function openGame(r,fresh=false){
  if(s.mode==='bot'&&s.t%2)botPlay()
 }
 function join(){
- dialog(tr('Přijmout tah','Recibir turno'),'<p>'+tr('Vlož celou zprávu s kódem KMR1.','Pega el mensaje completo con el código KMR1.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="KMR1.…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Načíst tah','Leer turno'),'primary')))
+ dialog(tr('Připojit se','Unirme'),'<p>'+tr('Vlož odkaz z pozvánky nebo starý kód KMR1.','Pega el enlace de invitación o el código KMR1 anterior.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="https://…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Pokračovat','Continuar'),'primary')))
 }
 function readTurn(){
+ if(parseInvite($('#code').value))return;
  let g;
  try{g=decode($('#code').value)}catch{$('#bad').textContent=tr('Kód je neúplný nebo poškozený.','Código incompleto o dañado.');return}
  let old=db.games.find(r=>r.s.id===g.id),seat=g.t%g.players.length;
@@ -113,7 +121,7 @@ function result(){
   '<div class="salute">'+(tie?'':crown)+'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1></div>'+
   '<div class="standings"><small>'+tr('Body v ruce','Puntos en la mano')+'</small>'+
   rank.map(p=>'<div class="score line spread '+(winners.includes(p)?'leader':'')+'"><b>'+esc(p.n)+'</b><strong>'+points(p.h)+'</strong></div>').join('')+
-  '<div class="line replay">'+btn('again',tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
+  '<div class="line replay">'+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
 }
 
 const msg=k=>({
@@ -125,7 +133,7 @@ const msg=k=>({
  busy:tr('Počítač přemýšlí…','La máquina está pensando…'),
  none:tr('Nenašel jsem jednoduchý tah. Zkus přeskládat stůl nebo si lízni.','No veo una jugada sencilla. Reorganiza la mesa o roba.')
 })[k];
-const busy=()=>s?.mode==='bot'&&s.t%2===1;
+const busy=()=>network(rec)?waiting(rec)||sending.has(rec):s?.mode==='bot'&&s.t%2===1;
 function tile(x,extra='',sample=false){
  let label=[tr('červená','rojo'),tr('modrá','azul'),tr('žlutá','amarillo'),tr('bílá','blanco'),tr('žolík','comodín')][suit(x)]+' '+(num(x)||'');
  return sample?'<span class="tile c'+suit(x)+'">'+'<span class="well">'+(num(x)||'JOKERMARK')+'</span>'+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+'<span class="well">'+(num(x)||'JOKERMARK')+'</span>'+'</button>'
@@ -185,10 +193,10 @@ function beginMotion(){
 function render(keep=false){
  beginMotion();
  closeBox();let old=$('#table'),left=keep&&old?old.scrollLeft:0,top=keep&&old?old.scrollTop:0,rx=keep&&$('#rackScroll')?$('#rackScroll').scrollLeft:0;
- const me=current(s),bot=busy(),hand=bot?s.players[0].h:d.h;
+ const me=current(s),bot=busy(),hand=waiting(rec)?s.players[rec.seat].h:(bot&&!network(rec)?s.players[0].h:d.h);
  let heads=s.players.map((p,i)=>'<div class="player '+(p===me?'active':'')+'"><b>'+esc(p.n)+'</b><strong>'+(p===me?d.h.length:p.h.length)+'</strong></div>').join('');
  let by=tr('Seřadit podle barvy','Por color'),bn=tr('Seřadit podle čísla','Por número');
- app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+icon('hint','hint',tr('Nápověda','Pista'))+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+btn('draw',s.bag.length?tr('Ližba','Robo'):tr('Pas','Paso'))+btn('play',s.mode==='mail'?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
+ app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+icon('hint','hint',tr('Nápověda','Pista'))+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+btn('draw',s.bag.length?tr('Ližba','Robo'):tr('Pas','Paso'))+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
  if(bot)document.querySelectorAll('#controls button,[data-act=hint]').forEach(x=>x.disabled=true);
  $('[data-act=undo]').disabled=bot||!historySteps.length;
  layout();statusLine();$('#table').scrollTo(left,top);$('#rackScroll').scrollLeft=rx
@@ -206,6 +214,9 @@ function layout(){
  const W=view.clientWidth-2*parseFloat(getComputedStyle(mat).paddingLeft)-3,H=view.clientHeight-19;
  let b=d.board;
  if(!b.length){
+ if(waiting(rec)||sending.has(rec)){
+ mat.innerHTML='<div id="blank"><strong>'+(sending.has(rec)?tr('Odesílám…','Enviando…'):tr('Na tahu · ','Turno de ')+esc(current(s).n))+'</strong><span>'+(sending.has(rec)?'':tr('Můžeš hru zavřít. Po návratu se tah načte automaticky.','Puedes cerrar la partida. Al volver se cargará el turno.'))+'</span></div>';return
+ }
  mat.style='--s:40px';mat.innerHTML='<div id="blank"><div class="group">'+[9,10,11].map(x=>tile(x,'',true)).join('')+'</div><strong>'+tr('První vyložení · 30 bodů','Primera jugada · 30 puntos')+'</strong><span>'+tr('Vyber kameny dole a klepni sem.','Elige fichas del atril y toca aquí.')+'</span></div>';return
  }
  let rows,tw;
@@ -237,7 +248,10 @@ function layout(){
 }
 function statusLine(){
  let txt='',context='',open=current(s).open,i=d.board.findIndex(a=>a.includes(sel[0]));
- if(busy())txt=msg('busy');
+ if(sending.has(rec))txt=tr('Odesílám…','Enviando…');
+ else if(offline.has(rec))txt=tr('Bez spojení · zkouším znovu','Sin conexión · reintentando');
+ else if(waiting(rec))txt=tr('Na tahu · ','Turno de ')+current(s).n;
+ else if(busy())txt=msg('busy');
  else if(sel.length){
   txt=tr('Vybráno · ','Elegidas · ')+sel.length;
   if(i>=0&&d.board[i].indexOf(sel[0])>0)context+=btn('split',ic('split')+tr('Rozdělit','Dividir'),'accent');
@@ -247,7 +261,7 @@ function statusLine(){
  else if(d.h.length<current(s).h.length)txt=tr('Vyloženo · ','Jugadas · ')+(current(s).h.length-d.h.length);
  else txt=tr('Na tahu · ','Turno de ')+current(s).n;
  $('#info').textContent=txt;$('#context').innerHTML=context;
- let error=check(s,d);
+ let error=busy()||check(s,d);
  $('[data-act=play]').style.opacity=error?'.56':'1';
  document.querySelectorAll('[data-x]').forEach(e=>{let chosen=sel.includes(+e.dataset.x);e.classList.toggle('sel',chosen);e.setAttribute('aria-pressed',chosen)})
 }
@@ -310,6 +324,7 @@ function commit(draw){
  if(draw&&!same(d.board,s.board)){
   dialog(tr('Vrátit vyložení?','¿Deshacer la jugada?'),'<p>'+tr('Všechny změny tahu se vrátí a tah skončí.','Se desharán los cambios y terminará tu turno.')+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('discard',s.bag.length?tr('Vrátit a líznout','Deshacer y robar'):tr('Vrátit a pasovat','Deshacer y pasar'),'primary')));return
  }
+ if(network(rec))return sendTurn(draw);
  tone(true);advance(finish(s,d,draw))
 }
 function advance(next){
@@ -353,15 +368,17 @@ function act(a){
   case 'quick':startGame(deal([you(),cpu()],'bot',tr('Proti počítači','Contra la máquina')));break;
   case 'demo':startGame(practice(tr('Na jeden tah','En una jugada'),you(),cpu()));break;
   case 'new':setup();break;
+  case 'copyLink':copyInvite();break;
+  case 'invite':navigator.share({url:invitation(rec)}).catch(e=>{if(e.name!=='AbortError')copyInvite()});break;
   case 'join':join();break;
   case 'read':readTurn();break;
   case 'open':openGame(db.games[id]);break;
   case 'options':dialog(esc(db.games[id].s.title),'<p>'+esc(db.games[id].s.players.map(p=>p.n).join(' · '))+'</p>'+finishBtns(btn('remove:'+id,tr('Smazat partii','Borrar partida'),'red')+btn('open:'+id,tr('Pokračovat','Continuar'),'primary')));break;
-  case 'remove':dialog(tr('Smazat partii?','¿Borrar la partida?'),'<p>'+esc(db.games[id].s.title)+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('delete:'+id,tr('Smazat','Borrar'),'soft red')));break;
-  case 'delete':db.games.splice(Number(id),1);save();menu();break;
+  case 'remove':if(network(db.games[id])&&!db.games[id].s.end){dialog(tr('Opustit partii?','¿Salir de la partida?'),'<p>'+tr('Tím ztratíš přístup a ostatní nebudou moci dohrát.','Perderás el acceso y los demás no podrán terminar.')+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('delete:'+id,tr('Opustit','Salir'),'red')));break}dialog(tr('Smazat partii?','¿Borrar la partida?'),'<p>'+esc(db.games[id].s.title)+'</p>'+finishBtns(btn('close',tr('Zrušit','Cancelar'))+btn('delete:'+id,tr('Smazat','Borrar'),'soft red')));break;
+  case 'delete':if(network(db.games[id]))localStorage.removeItem('kmr-seat-'+db.games[id].s.id);db.games.splice(Number(id),1);save();menu();break;
   case 'reveal':render();break;
   case 'share':share();break;
-  case 'again':startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
+  case 'again':if(network(rec)){let count=s.players.length,name=s.players[rec.seat].n;setup();$('#count').value=count;$('#p0').value=name;$('#title').value=s.title;break}startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
   case 'hint':hint();break;
   case 'drop':move(sel,'new');break;
   case 'split':split();break;
@@ -492,7 +509,7 @@ window.addEventListener('storage',e=>{
  if(!Array.isArray(fresh?.games))return;
  let previous=rec,updated=previous&&fresh.games.find(r=>r.s.id===previous.s.id);
  db=fresh;
- if(previous&&updated&&same(updated,previous)){rec=updated;return}
+ if(previous&&updated&&same(updated,previous)){db.games[db.games.indexOf(updated)]=previous;return}
  if(previous||$('#home')&&!modal.open){cancelDrag();menu();if(previous)toast(tr('Partie se změnila v jiné kartě.','La partida ha cambiado en otra pestaña.'))}
 });
 window.addEventListener('resize',()=>{settle();cancelDrag();requestAnimationFrame(layout)});
@@ -502,3 +519,4 @@ document.addEventListener('keydown',e=>{if(modal.open||!$('#game'))return;
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();act('undo')}
 });
 menu();
+startNetwork();

@@ -19,7 +19,7 @@ html=''' <!doctype html>
 <link rel="manifest" href="./manifest.webmanifest">
 <style>'''+fonts+read('style.css')+'''</style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
-<script>'''+read("core.js")+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
+<script>'''+read("core.js")+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.5.1'
+version='0.6'
 Path('index.html').write_text(html.replace('APP_VERSION',version))

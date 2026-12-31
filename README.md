@@ -1,13 +1,14 @@
 # kupmirum
 
-## Verze 0.5.1
+## Verze 0.6
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
 ## Hraní
 - Proti počítači, na jednom zařízení pro 2–4 hráče, nebo na dálku. Pro cvičení zvol Na jeden tah. K vyložení všech 14 kamenů stačí stávající stůl a stojánek.
-- Při hře na dálku potřebuje každý hráč vlastní kopii nebo přístup ke hře. Po dokončení tahu pošli celý text s kódem KMR1. Další hráč ho vloží přes Přijmout tah. Poslední hráč rozešle výsledek všem. Domluvte si pořadí a předávejte vždy jen poslední verzi.
-- Kód přenáší všechny kameny včetně skrytých rukou. Je určen pro hru mezi přáteli. Neověřuje identitu hráčů. Nepoužívej v názvech citlivé údaje.
+- V online hře pošli pozvánku ze hry všem spoluhráčům jednou. Odkaz dovolí komukoli obsadit volné místo. Návrat do hry vyžaduje stejný prohlížeč a zachované úložiště. Přístup vyprší po 90 dnech nečinnosti. Vypršené partie se mažou po dávkách při založení další hry.
+- Tahy ověřuje samostatný Cloudflare Worker s D1. Klient dostává během hry jen svůj stojánek a počty ostatních kamenů. Při zavřené stránce nechodí oznámení. Aplikaci po návratu otevři znovu.
+- Staré partie založené přes KMR1 lze dohrát přes Připojit se. Tyto staré kódy obsahují všechny stojánky.
 - Partie se ukládají do místního úložiště prohlížeče včetně rozpracovaného tahu. Při změně adresy, prohlížeče či zařízení se historie nepřenese. V soukromém režimu nebo při otevírání místních souborů záleží na chování konkrétního prohlížeče.
 - Kameny lze přetahovat za okraj řady nebo mezi sousedy. Žlutá čára ukazuje místo vložení. Při načtení staré partie se odkrytý kámen vrátí na dno zásoby.
 
