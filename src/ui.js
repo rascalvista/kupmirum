@@ -29,6 +29,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function menu(){
+ settle();
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  clearTimeout(botTimer);closeBox();rec=s=d=null;sel=[];historySteps=[];zoom=false;
  document.documentElement.lang=db.lang;
@@ -37,7 +38,7 @@ function menu(){
  return '<div class="match">'+btn('open:'+i,mark+'<span class="fill"><strong>'+esc(g.title)+'</strong><small class="'+(me&&!g.end?'red':'')+'">'+tag+'</small></span>','fill')+icon('options:'+i,'more',tr('Správa partie','Opciones'))+'</div>'
  }).join('');
  const start=(a,name,detail)=>'<div class="match">'+btn(a,mark+'<span class="fill"><strong>'+name+'</strong><small>'+detail+'</small></span>','fill')+'</div>';
- app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Přijmout tah','Recibir turno'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'<small>v0.2</small></div></div>';
+ app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Přijmout tah','Recibir turno'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'<small>v0.3</small></div></div>';
  if(!persist)toast(tr('Hry se uloží jen do zavření stránky.','Las partidas se perderán al cerrar.'))
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
@@ -80,6 +81,7 @@ function readTurn(){
  $('[data-act=accept]').onclick=()=>{if(old){old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
 }
 function mail(){
+ settle();
  app.innerHTML='<section id="curtain"><p class="eyebrow">'+tr('Další hráč','Siguiente jugador')+'</p><h1>'+esc(current(s).n)+'</h1><p class="muted">'+tr('Pošli kód a počkej na svůj další tah.','Envía el código y espera tu turno.')+'</p>'+btn('share',tr('Předat tah','Enviar turno'),'primary')+btn('home','Menu')+'</section>';share()
 }
 function share(){
@@ -90,9 +92,11 @@ function share(){
  if(navigator.share)$('[data-act=send]').onclick=()=>navigator.share({text}).catch(()=>{})
 }
 function curtain(){
+ settle();
  app.innerHTML='<section id="curtain"><p class="eyebrow">'+tr('Předej zařízení','Pasa el dispositivo a')+'</p><h1>'+esc(current(s).n)+'</h1>'+btn('reveal',tr('Ukázat moje kameny','Ver mis fichas'),'primary')+btn('home','Menu')+'</section>'
 }
 function result(){
+ settle();
  const rank=s.players.slice().sort((a,b)=>points(a.h)-points(b.h));
  const winners=rank.filter(p=>points(p.h)===points(rank[0].h)),tie=winners.length>1;
  const mine=s.mode==='local'||winners.includes(s.players[rec.seat]);
@@ -123,7 +127,60 @@ function tile(x,extra='',sample=false){
  let label=[tr('červená','rojo'),tr('modrá','azul'),tr('žlutá','amarillo'),tr('bílá','blanco'),tr('žolík','comodín')][suit(x)]+' '+(num(x)||'');
  return sample?'<span class="tile c'+suit(x)+'">'+(num(x)||'★')+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+(num(x)||'★')+'</button>'
 }
+// Record screen coordinates before a reflow. Detached copies can cross
+// both scrolling viewports without getting clipped by the rack or table.
+let flights=new Map(),released=null,frameId=0;
+function settle(){
+ for(const f of flights.values())f.stop();
+ flights.clear()
+}
+function positions(){
+ let map=new Map();
+ for(let node of document.querySelectorAll('#game [data-x]')){
+  let key=node.dataset.x;
+  map.set(key,flights.get(key)?.copy.getBoundingClientRect()||node.getBoundingClientRect())
+ }
+ return map
+}
+function animateLayout(before){
+ if(!before.size||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const table=$('#table').getBoundingClientRect(),rack=$('#rackScroll').getBoundingClientRect();
+ const draw=$('[data-act=draw]').getBoundingClientRect(),opponent=$('.player:last-child').getBoundingClientRect();
+ let arrivals=0,plans=[];
+ for(let node of document.querySelectorAll('#game [data-x]')){
+  const key=node.dataset.x,to=node.getBoundingClientRect(),inHand=!!node.closest('#rack'),area=inHand?rack:table;
+  if(to.right<=area.left||to.left>=area.right||to.bottom<=area.top||to.top>=area.bottom)continue;
+  const from=before.get(key),src=from||(inHand?draw:opponent);
+  let dx=src.left+src.width/2-to.left-to.width/2,dy=src.top+src.height/2-to.top-to.height/2;
+  let scale=from?from.width/to.width:.58;
+  if(Math.abs(dx)+Math.abs(dy)<1&&Math.abs(scale-1)<.01)continue;
+  plans.push({key,node,to,dx,dy,scale,fresh:!from})
+ }
+ for(const {key,node,to,dx,dy,scale,fresh} of plans){
+  let copy=node.cloneNode(true);
+  copy.removeAttribute('data-x');copy.setAttribute('aria-hidden','true');copy.tabIndex=-1;
+  copy.style.cssText='position:fixed;pointer-events:none;z-index:8;--s:'+to.width+'px;left:'+to.left+'px;top:'+to.top+'px';
+  document.body.append(copy);node.style.opacity='0';
+  const animation=copy.animate([
+   {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:fresh?0:1},
+   {transform:'none',opacity:1}
+  ],{duration:fresh?510:Math.min(460,245+Math.hypot(dx,dy)*.34),delay:fresh?Math.min(360,arrivals++*70):0,easing:'cubic-bezier(.22,.68,.22,1)',fill:'both'});
+  function stop(){
+   if(flights.get(key)?.copy!==copy)return;
+   flights.delete(key);node.style.opacity='';copy.remove();animation.cancel()
+  }
+  flights.set(key,{copy,stop});animation.onfinish=stop
+ }
+}
+function beginMotion(){
+ const before=positions(),id=++frameId;
+ settle();
+ if(released)for(let [key,r] of released)before.set(key,r);
+ released=null;
+ queueMicrotask(()=>{if(id===frameId&&$('#game'))animateLayout(before)})
+}
 function render(keep=false){
+ beginMotion();
  closeBox();let old=$('#table'),left=keep&&old?old.scrollLeft:0,top=keep&&old?old.scrollTop:0,rx=keep&&$('#rackScroll')?$('#rackScroll').scrollLeft:0;
  const me=current(s),bot=busy(),hand=bot?s.players[0].h:d.h;
  let heads=s.players.map((p,i)=>'<div class="player '+(p===me?'active':'')+'"><b>'+esc(p.n)+'</b><strong>'+(p===me?d.h.length:p.h.length)+'</strong></div>').join('');
@@ -334,6 +391,12 @@ function cancelDrag(){
  $('#ghost')?.remove();clearDrop();document.body.classList.remove('carrying');
  document.querySelectorAll('.lifted').forEach(el=>el.classList.remove('lifted'));drag=null
 }
+// Touch lifts the tile clear of the finger. Read the actual transformed
+// rectangle, including any CSS rotation or scaling, for BOTH hit tests.
+function ghostCenter(ghost){
+ const r=ghost.getBoundingClientRect();
+ return {x:r.left+r.width/2,y:r.top+r.height/2}
+}
 function destination(x,y){
  let el=document.elementFromPoint(x,y),rack=el?.closest('#rackScroll'),table=el?.closest('#table');
  if(!rack&&!table)return null;
@@ -364,7 +427,7 @@ app.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||!$('#game')||busy()||modal.open)return;
  let el=e.target.closest('[data-x]'),table=e.target.closest('#table');
  if(!el&&(!table||e.target.closest('[data-act]')))return;
- cancelDrag();drag={id:e.pointerId,x:e.clientX,y:e.clientY,tile:el?+el.dataset.x:null,table:!!table,time:Date.now(),moving:false};
+ settle();cancelDrag();drag={id:e.pointerId,x:e.clientX,y:e.clientY,tile:el?+el.dataset.x:null,table:!!table,time:Date.now(),moving:false};
  if(el){drag.touch=e.pointerType==='touch';drag.width=el.offsetWidth;drag.scroll=el.closest('#rackScroll.long');drag.start=drag.scroll?.scrollLeft;app.setPointerCapture(e.pointerId)}
 });
 app.addEventListener('pointermove',e=>{
@@ -377,29 +440,38 @@ app.addEventListener('pointermove',e=>{
   a.xs=sel.includes(a.tile)?sel.slice():[a.tile];
   if(a.pan)return;
   let ghost=document.createElement('div');ghost.id='ghost';ghost.style.setProperty('--s',Math.max(38,Math.min(74,a.width))+'px');
-  if(!a.touch)ghost.style.transform='translate(-50%,-55%) rotate(-4deg)';
+  if(!a.touch)ghost.style.transform='translate(-50%,-50%) rotate(-4deg)';
   document.body.classList.add('carrying');
   a.xs.forEach(id=>$('[data-x="'+id+'"]').classList.add('lifted'));ghost.innerHTML=a.xs.slice(0,4).map(x=>tile(x,'',true)).join('');document.body.append(ghost)
  }
  if(!a.moving||a.tile===null)return;
  if(a.pan){a.scroll.scrollLeft=a.start+a.x-e.clientX;return}
  let ghost=$('#ghost');ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+ const center=ghostCenter(ghost);
+ a.center=center;
 
  for(let box of [$('#rackScroll'),$('#table')]){
-  let r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let r=box.getBoundingClientRect(),x=center.x-r.left,y=center.y-r.top;
   if(x>=0&&x<=r.width&&y>=0&&y<=r.height)box.scrollBy(x<24?-13:x>r.width-24?13:0,y<22?-10:y>r.height-22?10:0)
  }
- previewDrop(a.xs,destination(e.clientX,e.clientY));
+ previewDrop(a.xs,destination(center.x,center.y));
 });
 app.addEventListener('pointerup',e=>{
  if(!drag||e.pointerId!==drag.id)return;
- let a=drag;cancelDrag();if(!$('#game')||busy())return;
+ let a=drag,ghost=$('#ghost');
+ if(ghost&&a.xs){
+  a.center=ghostCenter(ghost);
+  released=new Map(Array.from(ghost.children,(el,i)=>[String(a.xs[i]),el.getBoundingClientRect()]))
+ }
+ cancelDrag();if(!$('#game')||busy()){released=null;return}
  if(a.moving){
   if(a.tile===null||a.pan)return;
-  let hit=destination(e.clientX,e.clientY);
-  if(!hit)return;
-
-  move(a.xs,hit.where,hit.target,hit.right,true);return
+  if(!a.center)return;
+  let hit=destination(a.center.x,a.center.y);
+  if(hit)move(a.xs,hit.where,hit.target,hit.right,true);
+  // A cancelled or forbidden move glides back to its starting slot.
+  if(released)beginMotion();
+  return
  }
  if(a.table&&lastTap&&a.time-lastTap.time<300&&Math.hypot(a.x-lastTap.x,a.y-lastTap.y)<25){
   sel=lastTap.prev;lastTap=null;magnify(a.x,a.y);return
@@ -419,7 +491,7 @@ window.addEventListener('storage',e=>{
  if(previous&&updated&&same(updated,previous)){rec=updated;return}
  if(previous||$('#home')&&!modal.open){cancelDrag();menu();if(previous)toast(tr('Partie se změnila v jiné kartě.','La partida ha cambiado en otra pestaña.'))}
 });
-window.addEventListener('resize',()=>{cancelDrag();requestAnimationFrame(layout)});
+window.addEventListener('resize',()=>{settle();cancelDrag();requestAnimationFrame(layout)});
 document.fonts.ready.then(layout);
 document.addEventListener('keydown',e=>{if(modal.open||!$('#game'))return;
  if(e.key==='Escape'){if(sel.length){sel=[];statusLine()}else toolsMenu()}
