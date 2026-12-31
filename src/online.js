@@ -78,9 +78,10 @@ function receive(r,data){
  const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
  const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
   ?next.find(x=>!hand.includes(x)):undefined;
+ const turn=turnEffects(r.s,data.s);
  Object.assign(r,data);delete r.d;save();
  if(rec===r){
-  cancelDrag();openGame(r,true);
+  cancelDrag();openGame(r,true,turn);
   if(drawn!==undefined)showDraw(drawn);
   if(!waiting(r)&&!r.s.end)tone(true)
  }else if(!rec&&!modal.open)menu()

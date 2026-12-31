@@ -1,11 +1,11 @@
 # kupmirum
 
-## Verze 0.6.4
+## Verze 0.7
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
 ## Hraní
-- Proti počítači, na jednom zařízení pro 2–4 hráče, nebo na dálku. Pro cvičení zvol Na jeden tah. K vyložení všech 14 kamenů stačí stávající stůl a stojánek.
+- Proti počítači, na jednom zařízení pro 2–4 hráče, nebo na dálku. Nápověda se žárovkou je dostupná jen ve cvičení Na jeden tah (Výzva). K vyložení všech 14 kamenů stačí stávající stůl a stojánek.
 - V online hře pošli pozvánku ze hry všem spoluhráčům jednou. Odkaz dovolí komukoli obsadit volné místo. Návrat do hry vyžaduje stejný prohlížeč a zachované úložiště. Přístup vyprší po 90 dnech nečinnosti. Vypršené partie se mažou po dávkách při založení další hry.
 - Tahy ověřuje samostatný Cloudflare Worker s D1. Klient dostává během hry jen svůj stojánek a počty ostatních kamenů. Při zavřené stránce nechodí oznámení. Aplikaci po návratu otevři znovu.
 - Staré partie založené přes KMR1 lze dohrát přes Připojit se. Tyto staré kódy obsahují všechny stojánky.
@@ -13,7 +13,7 @@
 - Kameny lze přetahovat za okraj řady nebo mezi sousedy. Žlutá čára ukazuje místo vložení. Při načtení staré partie se odkrytý kámen vrátí na dno zásoby.
 
 ## Vývoj
-Spusť `python3 build.py` pro sestavení jednoho HTML souboru a `node tests/core.test.js` pro testy pravidel a simulace (Node 24). Sestavení používá jen standardní knihovnu Pythonu 3. Písma Barlow Condensed a DM Sans mají licence OFL v adresáři src a v sestaveném souboru.
+Spusť `python3 build.py` pro sestavení jednoho HTML souboru a `node tests/core.test.js` pro testy pravidel a simulace (Node 24). Další testy spustíš příkazy `node tests/drag.test.js`, `node tests/draw.test.js` a `node tests/motion.test.js`. Sestavení používá jen standardní knihovnu Pythonu 3. Písma Barlow Condensed a DM Sans mají licence OFL v adresáři src a v sestaveném souboru.
 
 ## GitHub Pages
 
