@@ -1,6 +1,6 @@
 # kupmirum
 
-## Verze 0.1
+## Verze 0.2
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
@@ -9,7 +9,7 @@
 - Při hře na dálku potřebuje každý hráč vlastní kopii nebo přístup ke hře. Po dokončení tahu pošli celý text s kódem KMR1. Další hráč ho vloží přes Přijmout tah. Poslední hráč rozešle výsledek všem. Domluvte si pořadí a předávejte vždy jen poslední verzi.
 - Kód přenáší všechny kameny včetně skrytých rukou. Je určen pro hru mezi přáteli. Neověřuje identitu hráčů. Nepoužívej v názvech citlivé údaje.
 - Partie se ukládají do místního úložiště prohlížeče včetně rozpracovaného tahu. Při změně adresy, prohlížeče či zařízení se historie nepřenese. V soukromém režimu nebo při otevírání místních souborů záleží na chování konkrétního prohlížeče.
-- Volitelná Pošta dovoluje před vyložením vyměnit jeden kámen za tah. Zvolený kámen zůstane pro dalšího hráče. Pravidla najdeš přímo v nabídce Jak hrát.
+- Kameny lze přetahovat za okraj řady nebo mezi sousedy. Žlutá čára ukazuje místo vložení. Při načtení staré partie se odkrytý kámen vrátí na dno zásoby.
 
 ## Vývoj
 Spusť `python3 build.py` pro sestavení jednoho HTML souboru a `node tests/core.test.js` pro testy pravidel a simulace (Node 24). Sestavení používá jen standardní knihovnu Pythonu 3. Písma Barlow Condensed a DM Sans mají licence OFL v adresáři src a v sestaveném souboru.

@@ -28,23 +28,23 @@ function ordered(g){
  }
  return g
 }
-function deal(names,mode,title,exchange=true){
+function deal(names,mode,title){
  const bag=shuffle(seq(106)),players=names.map(n=>({n,h:bag.splice(0,14),open:false}));
- return {v:1,id:Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),title,mode,players,bag,post:exchange?bag.pop():null,board:[],t:0,passes:0,end:false,last:[]}
+ return {v:1,id:Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>n.toString(16).padStart(2,'0')).join(''),title,mode,players,bag,post:null,board:[],t:0,passes:0,end:false,last:[]}
 }
 const current=s=>s.players[s.t%s.players.length];
 function practice(title,human,bot){
  const s=deal([human,bot],'bot',title);
  s.board=[[0,1,2,3,4,5],[19,32,45],[8,9,10],[26,27,28,29],[12,25,38],[42,43,44],[22,23,24],[33,34,35,36,37],[59,72,85],[91,92,93]];
  s.players[0].h=[46,6,30,7,18,51,39,20,11,40,41,21,31,104];
- s.players.forEach(p=>p.open=true);s.post=71;
+ s.players.forEach(p=>p.open=true);
  s.bag=shuffle(seq(106).filter(x=>![...s.board.flat(),...s.players[0].h,s.post].includes(x)));
  s.players[1].h=s.bag.splice(0,12);s.demo=true;return s
 }
 function draft(s){return {board:copy(s.board),h:current(s).h.slice(),post:s.post}}
 function check(s,d){
  const p=current(s),pool=x=>[...x.h,...x.board.flat(),x.post].sort((a,b)=>a-b);
- if(!same(pool(d),pool(draft(s)))||d.h.some(x=>!p.h.includes(x)&&x!==s.post)||d.post!==s.post&&(!p.h.includes(d.post)||s.post===null))return 'illegal';
+ if(!same(pool(d),pool(draft(s)))||d.h.some(x=>!p.h.includes(x))||d.post!==null||s.post!==null)return 'illegal';
  if(!p.open&&!same(d.board.slice(0,s.board.length),s.board))return 'locked';
  if(d.board.some(g=>!meld(g)))return 'invalid';
  if(d.h.length>=p.h.length)return 'empty';
@@ -156,17 +156,14 @@ function suggest(s,d){
  if(p.open)while(h.length&&improve()){}
  let out={board:b,h,post:d.post}; return check(s,out)?null:out
 }
-function planBot(s,d){
- let plan=suggest(s,d);
- if(plan||s.post===null||d.post!==s.post||!d.h.length)return plan;
- let hand=d.h.concat(s.post);
- // Search for a use for the postal tile before choosing what to leave behind.
- let expanded={...s,players:s.players.map(p=>p===current(s)?{...p,h:hand}:p),post:null};
- let trial=suggest(expanded,draft(expanded));
- if(!trial||trial.h.includes(s.post)||trial.h.length<1)return null;
- trial.h.sort((x,y)=>cost(y)-cost(x));
- trial.post=trial.h.shift();
- return check(s,trial)?null:trial
+// v0.1 saves and turn codes may have one extra face-up tile.
+// Return it to the bottom, preserving the order of the next draws.
+function migrate(s){
+ if(s.post!==null){
+  s.bag.unshift(s.post);s.post=null;
+  if(!s.end)s.passes=0
+ }
+ return s
 }
 function valid(s){
  if(!s||s.v!==1||!/^[a-f0-9]{16}$/.test(s.id)||!['mail','local','bot'].includes(s.mode)||typeof s.title!=='string'||s.title.length>60||!Number.isSafeInteger(s.t)||s.t<0||!Number.isInteger(s.passes)||s.passes<0||typeof s.end!=='boolean')return false;
@@ -195,6 +192,6 @@ function decode(code){
  if(parts.length!==4)throw Error('bad packet');
  let hands=groups(parts[1]);
  let s={v:1,id,title,mode:'mail',players:names.map(([n,open],i)=>({n,h:hands[i],open})),bag:ids(parts[0]),post,board:groups(parts[2]),t,passes,end:ended,last:ids(parts[3])};
- if(!valid(s)||encode(s)!=='KMR1.'+str)throw Error('bad');return s
+ if(!valid(s)||encode(s)!=='KMR1.'+str)throw Error('bad');return migrate(s)
 }
-if(typeof module!=='undefined')module.exports={seq,copy,points,num,cost,suit,same,sum,shuffle,deal,practice,meld,ordered,choices,draft,current,finish,check,suggest,planBot,valid,encode,decode}
+if(typeof module!=='undefined')module.exports={seq,copy,points,num,cost,suit,same,sum,shuffle,deal,practice,meld,ordered,choices,draft,current,finish,check,suggest,migrate,valid,encode,decode}
