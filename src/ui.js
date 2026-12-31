@@ -38,7 +38,7 @@ function menu(){
  return '<div class="match">'+btn('open:'+i,mark+'<span class="fill"><strong>'+esc(g.title)+'</strong><small class="'+(me&&!g.end?'red':'')+'">'+tag+'</small></span>','fill')+icon('options:'+i,'more',tr('Správa partie','Opciones'))+'</div>'
  }).join('');
  const start=(a,name,detail)=>'<div class="match">'+btn(a,mark+'<span class="fill"><strong>'+name+'</strong><small>'+detail+'</small></span>','fill')+'</div>';
- app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Přijmout tah','Recibir turno'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'<small>v0.3</small></div></div>';
+ app.innerHTML='<div id="home"><div class="mast"><div class="line lang">'+btn('cs','CZ','','aria-pressed="'+(db.lang==='cs')+'"')+'<span>/</span>'+btn('es','ES','','aria-pressed="'+(db.lang==='es')+'"')+'</div>'+icon('audio',db.sound?'on':'off',tr('Zvuk','Sonido'))+'</div><div class="hero"><div class="identity"><div class="print" aria-hidden="true"><b>1</b><b>2</b><b>3</b></div><h1 style="width:100%;line-height:0;margin-top:3cqw">LOGOMARK</h1></div><section class="hub"><h2 class="eyebrow">'+(games?tr('Moje partie','Mis partidas'):tr('Rychlý start','Partida rápida'))+'</h2>'+(games||start('quick',tr('Proti počítači','Contra la máquina'),tr('Nová partie se 14 kameny','Empieza con 14 fichas'))+start('demo',tr('Na jeden tah','En una jugada'),tr('Výzva · Vylož všech 14 kamenů','Reto · Juega las 14 fichas'))) +'<div class="actions">'+btn('new',ic('plus')+tr('Nová hra','Nueva partida'),'primary')+btn('join',tr('Přijmout tah','Recibir turno'))+'</div></section></div><div class="foot">'+btn('help',tr('Jak hrát','Cómo jugar'))+(games?btn('demo',tr('Výzva','Reto')):'')+'<small>v0.4</small></div></div>';
  if(!persist)toast(tr('Hry se uloží jen do zavření stránky.','Las partidas se perderán al cerrar.'))
 }
 const player=i=>tr('Hráč ','Jugador ')+(i+1),you=()=>tr('Ty','Tú'),cpu=()=>tr('Počítač','Máquina');
@@ -195,8 +195,9 @@ function layout(){
  const view=$('#table'),mat=$('#mat'),rack=$('#rack'),scroll=$('#rackScroll'),foot=$('#controls'),small=matchMedia('(orientation:portrait),(max-width:640px)').matches;
  let available=foot.clientWidth-parseFloat(getComputedStyle(foot).paddingLeft)*2-12;
  if(!small)available-=Array.from(document.querySelectorAll('.tools')).reduce((n,e)=>n+e.offsetWidth,0)+2*parseFloat(getComputedStyle(foot).gap);
+ const css=getComputedStyle(mat),heightRatio=parseFloat(css.getPropertyValue('--tile-height')),rowGap=parseFloat(css.getPropertyValue('--row-gap'));
  const cols=Math.max(7,Math.ceil(rack.childElementCount/2));
- let size=Math.max(29,Math.min(61,Math.floor(innerHeight*(small?.066:.1)),Math.floor(available/(Math.min(10,cols)*1.08))));
+ let size=Math.max(29,Math.min(61,Math.floor(innerHeight*(small?.15:.23)/(2*heightRatio+.08)),Math.floor(available/(Math.min(10,cols)*1.08))));
  rack.style='--cols:'+cols+';--s:'+size+'px';scroll.style.maxWidth=available+8+'px';
  scroll.classList.toggle('long',scroll.scrollWidth>scroll.clientWidth+1);
  const W=view.clientWidth-2*parseFloat(getComputedStyle(mat).paddingLeft)-3,H=view.clientHeight-19;
@@ -218,7 +219,7 @@ function layout(){
  const min=22;
  for(tw=66;tw>=min;tw--){
   rows=pack(tw,W);
-  if((rows.length*1.36-.29)*tw<=H&&b.every(g=>(g.length*1.06-.06)*tw<=W))break
+  if((rows.length*heightRatio+(rows.length-1)*rowGap)*tw<=H&&b.every(g=>(g.length*1.06-.06)*tw<=W))break
  }
  tw=Math.max(min,tw);if(zoom)tw=Math.round(tw*1.85);
  rows=pack(tw,W*(zoom?1.85:1));
