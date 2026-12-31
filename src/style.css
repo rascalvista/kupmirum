@@ -22,7 +22,9 @@ small{font-size:14px}
 .spread{justify-content:space-between}
 .fill{flex:1;min-width:0}
 #home{margin:auto;min-height:100%;max-width:1280px;padding:max(18px,var(--top)) max(5vw,var(--edge)) max(16px,var(--bot));display:flex;flex-direction:column}
-.mast{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mast{display:flex;align-items:center;gap:12px}
+.version{color:var(--gold);font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mast .version{margin-left:auto}
 .lang{gap:10px;font-size:15px}
 .lang button{min-width:30px}
 .lang span{color:#66676b}

@@ -1,6 +1,6 @@
 # kupmirum
 
-## Verze 0.4
+## Verze 0.4.1
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
