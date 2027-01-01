@@ -82,6 +82,7 @@ function receive(r,data){
  const turn=turnEffects(r.s,data.s);
  const seat=r.s.t%r.s.players.length;
  const rivalDraw=r.ready&&seat!==r.seat&&data.s.t===r.s.t+1&&data.s.bag.length<r.s.bag.length;
+ if(!data.history)r.history=extendHistory(r.history,r.s,data.s);
  r.review=rememberPlay(r.s,data.s,r.review);
  Object.assign(r,data);delete r.d;save();
  if(rec===r){

@@ -11,15 +11,16 @@ function drawQR(url){
  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000';
  for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*12,(y+4)*12,12,12)
 }
-var review=null,reviewing=false;
+var review=null,reviewing=false,replaySession=null;
 function render(){
+ if(replaySession)replaySession.stop();replaySession=null;
  main.className=reviewing?'reviewing':'';
  $('review').hidden=!review;
  $('review').textContent=reviewing?tr('Zpět ke stolu','Volver a la mesa'):tr('↶ Cos udělal?','↶ ¿Qué hiciste?');
  $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
  $('turn').textContent=$('left').textContent='';
  if(!room){
-  $('state').textContent='KupMiRum · 0.8.3';
+  $('state').textContent='KupMiRum · 0.8.4';
   main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
   var buttons=$('choose').children;
   for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
@@ -28,13 +29,12 @@ function render(){
  if(!data||!data.ready){
   var names=data?data.players.filter(function(p){return p.n}).map(function(p){return esc(p.n)}):[];
   main.innerHTML='<div id="join"><canvas id="code"></canvas><article><h1>'+tr('Načti QR kód','Escanea el QR')+'</h1><p>'+tr('Všichni načtěte stejný kód a zadejte jméno. První připojený začíná.','Escanead el mismo código y escribid vuestro nombre. Empieza quien entre primero.')+'</p><h2>'+tr('Hráči','Jugadores')+' · '+names.length+' / '+room.count+'</h2><p id="names">'+names.join(' · ')+'</p></article></div>';
-  drawQR('https://rascalvista.github.io/kupmirum/?v=tv083#join='+room.id+'.'+room.key+'.tv'+room.count);
+  drawQR('https://rascalvista.github.io/kupmirum/?v=tv084#join='+room.id+'.'+room.key+'.tv'+room.count);
   return
  }
  if(reviewing&&review){
-  main.innerHTML=playSummary(review,data,tr,esc);
-  if(main.scrollHeight>main.clientHeight)main.firstElementChild.className+=' dense';
-  main.scrollTop=0;animatePlay(main);
+  main.innerHTML=replayShell();
+  replaySession=startReplay(main,review,data,tr,esc,true);
   $('turn').textContent=tr('Záznam tahu','Repetición');
   return
  }
@@ -77,8 +77,11 @@ function poll(r){
   if(v&&v.rev){
    $('state').textContent=tr('Připojeno','En línea');
    if(v.players){
-    review=rememberPlay(data,v,review);
-    reviewing=false;data=v;render()
+    var log=v.history||extendHistory(data&&data.history,data,v);
+    var frames=roundFrames(log,v,null,rememberPlay(data,v,null));
+    review=frames.length?frames:null;
+    data=v;
+    if(!reviewing)render()
    }
   }else if(v&&v.error==='missing'&&!data)$('state').textContent=tr('Čekáme na hráče','Esperando jugadores');
   else $('state').textContent=tr('Obnovuji spojení…','Reconectando…');
@@ -88,6 +91,9 @@ function poll(r){
 }
 $('review').onclick=function(){if(review){reviewing=!reviewing;render()}};
 document.addEventListener('keydown',function(e){
+ if(reviewing&&replaySession&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+  e.preventDefault();replaySession.step(e.key==='ArrowLeft'?-1:1);return
+ }
  if(reviewing&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();reviewing=false;render()}
 });
 $('reset').onclick=function(){if(!room||confirm(tr('Opustit stůl na TV? Partie v mobilech zůstane.','¿Salir de la mesa? La partida seguirá en los móviles.')))location.hash=''};

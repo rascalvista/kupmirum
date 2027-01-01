@@ -15,7 +15,8 @@ function dialog(title,content){
  modal.innerHTML='<header class="line spread"><h2>'+title+'</h2>'+icon('close','close',tr('Zavřít','Cerrar'))+'</header>'+content;
  if(!modal.open)modal.showModal();modal.scrollTop=0
 }
-function closeBox(){modal.close();modal.innerHTML=''}
+var replaySession;
+function closeBox(){if(replaySession)replaySession.stop();replaySession=null;modal.close();modal.innerHTML=''}
 function finishBtns(content){return '<div class="line end">'+content+'</div>'}
 function help(){
  dialog(tr('Jak hrát','Cómo jugar'),tr(
@@ -104,7 +105,7 @@ function readTurn(){
  if(old&&(old.s.t>=g.t||old.s.end||!g.end&&old.seat!==seat||!same(old.s.players.map(p=>p.n),g.players.map(p=>p.n)))){
  $('#bad').textContent=tr('Starší tah, duplicita nebo tah pro jiného hráče.','Turno antiguo, repetido o para otro jugador.');return}
  dialog(esc(g.title),'<p>'+(g.end?tr('Konečný výsledek','Resultado final'):tr('Hraješ jako ','Juegas como ')+esc(current(g).n))+'</p>'+finishBtns(btn('accept',tr('Otevřít','Abrir'),'primary')));
- $('[data-act=accept]').onclick=()=>{if(old){old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
+ $('[data-act=accept]').onclick=()=>{if(old){old.history=extendHistory(old.history,old.s,g);old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
 }
 function mail(){
  settle();
@@ -250,7 +251,7 @@ function beginMotion(fx={}){
  queueMicrotask(()=>{if(id===frameId&&$('#game'))animateLayout(before,fx)})
 }
 const drawEmblem='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="12" height="17" rx="2.5" transform="rotate(-16 9 12)"/><rect x="9" y="3" width="12" height="17" rx="2.5" fill="#163832" transform="rotate(9 15 11)"/><path fill="currentColor" stroke="none" d="M15 6Q15.6 10.8 19 11.5Q15.6 12 15 17Q14.4 12 11 11.5Q14.4 10.8 15 6"/></svg>';
-const tongue='<svg class="tongue" aria-hidden="true" viewBox="0 0 42 60"><path fill="#fa6285" stroke="#73233e" stroke-width="1.6" d="M5 60C5 45 1 31 3 17Q5 1 21 1Q39 1 39 20L36 60Z"/><path fill="#bd3157" d="M21 13Q25 23 22 55Q17 30 21 13"/><path d="M9 18Q10 10 16 8" stroke="#ffbcc8" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+const tongue=replayTongue;
 function drawButton(){
  return s.bag.length?btn('draw',drawEmblem+tr('Ližba','Chupanza')+tongue,'drawAction'):btn('draw',tr('Pas','Paso'))
 }
@@ -503,6 +504,7 @@ function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  if(!valid(next))throw Error('invalid state');
  const turn=turnEffects(s,next);
+ rec.history=extendHistory(rec.history,s,next);
  rec.review=rememberPlay(s,next,rec.review);
  closeBox();s=next;rec.s=s;delete rec.d;save();sel=[];historySteps=[];d=draft(s);
  if(s.end)return finishScene(turn);
@@ -548,13 +550,13 @@ function toolsMenu(){
 }
 function reviewLabel(){return tr('Cos udělal?','¿Qué hiciste?')}
 function reviewButton(){
- return rec.review||s.t&&s.last.length?btn('review','↶ '+reviewLabel()):''
+ return rec.history?.length||rec.review||s.t&&s.last.length?btn('review','↶ '+reviewLabel()):''
 }
 function showReview(){
- const play=rec.review||rememberPlay(null,s,null);
- if(!play)return;
- dialog(reviewLabel(),playSummary(play,s,tr,esc)+'<div class="traceActions">'+btn('repeatPlay',tr('↶ Přehrát znovu','↶ Repetir'),'soft')+'</div>');
- animatePlay(modal)
+ const frames=roundFrames(rec.history,s,ownSeat(),rec.review);
+ if(!frames.length)return;
+ dialog(reviewLabel(),replayShell());
+ replaySession=startReplay(modal,frames,s,tr,esc,false)
 }
 function act(a){
  let [key,id]=a.split(':');
@@ -566,7 +568,7 @@ function act(a){
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
   case 'review':showReview();break;
-  case 'repeatPlay':animatePlay(modal);break;
+
   case 'close':closeBox();break;
   case 'home':menu();break;
   case 'tools':toolsMenu();break;
@@ -731,7 +733,11 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('resize',()=>{settle();cancelDrag();requestAnimationFrame(layout)});
 document.fonts.ready.then(layout);
-document.addEventListener('keydown',e=>{if(modal.open||!$('#game')||$('#game').inert)return;
+document.addEventListener('keydown',e=>{
+ if(modal.open&&modal.querySelector('.sequence')&&replaySession&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();replaySession.step(e.key==='ArrowLeft'?-1:1);return
+ }
+ if(modal.open||!$('#game')||$('#game').inert)return;
  if(e.key==='Escape'){if(sel.length){sel=[];statusLine()}else toolsMenu()}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();act('undo')}
 });
