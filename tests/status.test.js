@@ -5,6 +5,7 @@ const state={mode:'net',t:0,players:[{n:'A',h:Array(19),open:true},{n:'B',h:Arra
 const rec={s:state,seat:1,ready:true,rev:1};
 let alerts=0;
 const ctx={s:state,rec,d:{h:state.players[0].h},tr:a=>a,esc:a=>a,current:s=>s.players[s.t%2],db:{games:[rec]},cancelDrag(){},openGame(){},save(){},playCue:k=>{assert.equal(k,'turn');alerts++},$:()=>null};
+vm.runInNewContext(fs.readFileSync('src/review.js','utf8'),ctx);
 vm.runInNewContext(read(online,'const network','let nextPoll')+read(online,'function receive','async function refreshRoom')+read(ui,'function turnEffects','function finishScene')+read(ui,'function ownSeat','function render('),ctx);
 assert(!ctx.playerStrip().includes('19'));assert(ctx.playerStrip().includes('12'));
 assert.match(ctx.turnStatus().right,/Nevyloženo/);assert.equal(ctx.turnStatus().label,'Hraje A');

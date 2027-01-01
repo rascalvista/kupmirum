@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const read=name=>fs.readFileSync('src/'+name+'.js','utf8');
 const ui=read('ui');
 assert(!ui.includes('Praha × Madrid'));
-const code=read('core')+'\n'+read('online')+'\n'+ui.slice(0,ui.indexOf('function botPlay()'));
+const code=read('core')+'\n'+read('review')+'\n'+read('online')+'\n'+ui.slice(0,ui.indexOf('function botPlay()'));
 for(const mode of ['local','bot','net']){
  const app={},modal={showModal(){this.open=true},close(){this.open=false}},timers=[];
  const ctx={playCue(){},tileClick(){},lastTap:null,crypto:require('node:crypto').webcrypto,assert,mode,appNode:app,box:modal,navigator:{language:'cs'},document:{querySelector:q=>q==='#app'?app:q==='#modal'?modal:{}},setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout(){}};

@@ -1,0 +1,13 @@
+.trace{text-align:center;color:#fff4da;line-height:1.25}
+.traceTitle{font-weight:bold;font-size:1.15em;overflow-wrap:anywhere}
+.traceOld,.traceNew{padding:.75em 0}
+.traceOld{border-bottom:1px solid #44464b;color:#b9bbc1}
+.trace strong{font-size:.92em;letter-spacing:0}
+.traceRows{display:flex;justify-content:center;flex-wrap:wrap;font-size:min(42px,8vw);margin-top:.1em}
+.traceGroup{display:flex;margin:.11em .2em}
+.traceStone{display:flex;align-items:center;justify-content:center;width:1em;height:1.33em;margin:0 .028em;background:linear-gradient(150deg,#404144,#212226);border-radius:.13em;box-shadow:inset 0 1px 2px #ffffff42,0 2px 3px #0009}
+.traceStone b{font:bold .74em/1 Arial,sans-serif;letter-spacing:-.05em;transform:scaleX(.87)}
+.traceOld .traceStone{opacity:.62}
+.trace .fresh{box-shadow:inset 0 0 0 .055em #8af5d6,0 0 .22em #8af5d63d;background:#173631}
+.traceKey{color:#8af5d6;font-weight:bold}
+.traceKey:before{content:'';display:inline-block;width:.6em;height:.8em;border:2px solid;border-radius:.16em;margin-right:.45em;vertical-align:-.15em}

@@ -104,7 +104,7 @@ function readTurn(){
  if(old&&(old.s.t>=g.t||old.s.end||!g.end&&old.seat!==seat||!same(old.s.players.map(p=>p.n),g.players.map(p=>p.n)))){
  $('#bad').textContent=tr('Starší tah, duplicita nebo tah pro jiného hráče.','Turno antiguo, repetido o para otro jugador.');return}
  dialog(esc(g.title),'<p>'+(g.end?tr('Konečný výsledek','Resultado final'):tr('Hraješ jako ','Juegas como ')+esc(current(g).n))+'</p>'+finishBtns(btn('accept',tr('Otevřít','Abrir'),'primary')));
- $('[data-act=accept]').onclick=()=>{if(old){old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
+ $('[data-act=accept]').onclick=()=>{if(old){old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
 }
 function mail(){
  settle();
@@ -136,7 +136,7 @@ function result(){
   '<div class="salute">'+(tie?'':crown)+'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1></div>'+
   '<div class="standings"><small>'+tr('Body v ruce','Puntos en la mano')+'</small>'+
   rank.map(p=>'<div class="score line spread '+(winners.includes(p)?'leader':'')+'"><b>'+esc(p.n)+'</b><strong>'+points(p.h)+'</strong></div>').join('')+
-  '<div class="line replay">'+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
+  '<div class="line replay">'+reviewButton()+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
 }
 
 const msg=k=>({
@@ -388,7 +388,7 @@ function statusLine(){
  else txt=tr('Přidej kámen nebo lízni.','Añade una ficha o roba.');
  $('#info').textContent=txt;
  if(s.mode==='bot'&&busy())$('#info').innerHTML=msg('busy').replace('…','<span class="thinking"><i>.</i><i>.</i><i>.</i></span>');
- $('#context').innerHTML=context;
+ $('#context').innerHTML=context||reviewButton();
  let error=busy()||check(s,d);
  $('[data-act=play]').style.opacity=error?'.56':'1';
  document.querySelectorAll('[data-x]').forEach(e=>{let chosen=sel.includes(+e.dataset.x);e.classList.toggle('sel',chosen);e.setAttribute('aria-pressed',chosen)})
@@ -503,6 +503,7 @@ function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  if(!valid(next))throw Error('invalid state');
  const turn=turnEffects(s,next);
+ rec.review=rememberPlay(s,next,rec.review);
  closeBox();s=next;rec.s=s;delete rec.d;save();sel=[];historySteps=[];d=draft(s);
  if(s.end)return finishScene(turn);
  if(s.mode==='local'||s.mode==='mail'){
@@ -545,6 +546,16 @@ function magnify(cx,cy){
 function toolsMenu(){
  dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+'</div>')
 }
+function reviewLabel(){return tr('Cos udělal?','¿Qué hiciste?')}
+function reviewButton(){
+ return rec.review||s.t&&s.last.length?btn('review','↶ '+reviewLabel()):''
+}
+function showReview(){
+ const play=rec.review||rememberPlay(null,s,null);
+ if(!play)return;
+ dialog(reviewLabel(),playSummary(play,s,tr,esc)+'<div class="traceActions">'+btn('repeatPlay',tr('↶ Přehrát znovu','↶ Repetir'),'soft')+'</div>');
+ animatePlay(modal)
+}
 function act(a){
  let [key,id]=a.split(':');
  if($('#game')?.inert)return;
@@ -554,6 +565,8 @@ function act(a){
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
+  case 'review':showReview();break;
+  case 'repeatPlay':animatePlay(modal);break;
   case 'close':closeBox();break;
   case 'home':menu();break;
   case 'tools':toolsMenu();break;

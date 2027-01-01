@@ -351,3 +351,14 @@ dialog:has(>.drawPreview:only-child){
  @keyframes wakeUp{0%,34%{transform:scaleY(.08)}53%{transform:scale(1.38) rotate(-8deg)}80%{transform:scale(.91)}}
  @keyframes lookAround{0%,40%{background-position:0 0}52%{transform:translateX(-2px)}76%{transform:translateX(2px)}90%{transform:scaleY(.1)}}
 }
+[data-act=review]{color:#8af5d6;white-space:nowrap;gap:5px}
+dialog:has(.trace){width:min(640px,96vw);padding:16px}
+dialog:has(.trace) header{margin-bottom:5px}
+.traceActions{display:flex;justify-content:center;margin-top:12px}
+.traceActions button{min-height:40px}
+@media(max-height:500px){
+ .traceRows{font-size:min(9vh,5vw)}
+ .traceOld,.traceNew{padding:.25em 0}
+ dialog:has(.trace){padding:8px 14px;max-height:97dvh}
+ .traceActions{margin-top:5px}
+}

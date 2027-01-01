@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const ctx={};vm.runInNewContext(fs.readFileSync('src/review.js','utf8'),ctx);
+const {rememberPlay,playSummary}=ctx;
+const old={t:5,board:[[0,1,2,3,4],[13,14,15]]};
+const next={t:6,board:[[13,14,15],[0,1,2],[54,3,4]],last:[54],players:[{n:'A'},{n:'B'}]};
+const original=JSON.stringify(next),p=rememberPlay(old,next);
+assert.deepEqual(p.before,[[0,1,2,3,4]]);
+assert.deepEqual(p.after,[[0,1,2],[54,3,4]]);
+const es=playSummary(p,next,(_,b)=>b,x=>x);
+assert(es.includes('B · turno 6')&&es.includes('Antes')&&es.includes('Después'));
+assert.equal(es.match(/ fresh/g).length,1);
+assert(es.includes('data-stone="54" class="traceStone c0 fresh"'));
+assert.equal(JSON.stringify(next),original);
+assert.equal(rememberPlay(next,{...next,t:7,last:[]},p),p);
+assert.equal(rememberPlay(null,next).before,null);
+assert.equal(rememberPlay({...old,t:2},next).before,null);
+assert.equal(rememberPlay(null,{t:0}),null);
+console.log('Replay, duplicate faces, skipped states and draws OK');

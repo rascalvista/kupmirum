@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.8.2</title>
+<title>kupmirum · 0.8.3</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -363,6 +363,30 @@ dialog:has(>.drawPreview:only-child){
  @keyframes wakeUp{0%,34%{transform:scaleY(.08)}53%{transform:scale(1.38) rotate(-8deg)}80%{transform:scale(.91)}}
  @keyframes lookAround{0%,40%{background-position:0 0}52%{transform:translateX(-2px)}76%{transform:translateX(2px)}90%{transform:scaleY(.1)}}
 }
+[data-act=review]{color:#8af5d6;white-space:nowrap;gap:5px}
+dialog:has(.trace){width:min(640px,96vw);padding:16px}
+dialog:has(.trace) header{margin-bottom:5px}
+.traceActions{display:flex;justify-content:center;margin-top:12px}
+.traceActions button{min-height:40px}
+@media(max-height:500px){
+ .traceRows{font-size:min(9vh,5vw)}
+ .traceOld,.traceNew{padding:.25em 0}
+ dialog:has(.trace){padding:8px 14px;max-height:97dvh}
+ .traceActions{margin-top:5px}
+}
+.trace{text-align:center;color:#fff4da;line-height:1.25}
+.traceTitle{font-weight:bold;font-size:1.15em;overflow-wrap:anywhere}
+.traceOld,.traceNew{padding:.75em 0}
+.traceOld{border-bottom:1px solid #44464b;color:#b9bbc1}
+.trace strong{font-size:.92em;letter-spacing:0}
+.traceRows{display:flex;justify-content:center;flex-wrap:wrap;font-size:min(42px,8vw);margin-top:.1em}
+.traceGroup{display:flex;margin:.11em .2em}
+.traceStone{display:flex;align-items:center;justify-content:center;width:1em;height:1.33em;margin:0 .028em;background:linear-gradient(150deg,#404144,#212226);border-radius:.13em;box-shadow:inset 0 1px 2px #ffffff42,0 2px 3px #0009}
+.traceStone b{font:bold .74em/1 Arial,sans-serif;letter-spacing:-.05em;transform:scaleX(.87)}
+.traceOld .traceStone{opacity:.62}
+.trace .fresh{box-shadow:inset 0 0 0 .055em #8af5d6,0 0 .22em #8af5d63d;background:#173631}
+.traceKey{color:#8af5d6;font-weight:bold}
+.traceKey:before{content:'';display:inline-block;width:.6em;height:.8em;border:2px solid;border-radius:.16em;margin-right:.45em;vertical-align:-.15em}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'use strict';
@@ -604,6 +628,48 @@ function toggleAudio(){
  else if(voiceBus)voiceBus.gain.value=0
 }
 
+// Public table snapshots only. Keep the last play through draws and passes.
+function rememberPlay(old,next,previous){
+ if(!next.t||!next.board||!next.board.length)return null;
+ var exact=old&&old.t+1===next.t;
+ if(!next.last.length)return old&&JSON.stringify(old.board)===JSON.stringify(next.board)?previous:null;
+ function changed(a,b){
+  var keys=b.map(function(g){return g.join(',')});
+  return a.filter(function(g){return keys.indexOf(g.join(','))<0})
+ }
+ return {turn:next.t,added:next.last.slice(),before:exact?changed(old.board,next.board):null,
+  after:exact?changed(next.board,old.board):next.board.filter(function(g){return g.some(function(x){return next.last.indexOf(x)>=0})})}
+}
+function playSummary(play,state,tr,esc){
+ function rows(groups){
+  return '<div class="traceRows">'+groups.map(function(g){
+   return '<div class="traceGroup" style="font-size:'+Math.min(100,100*9/g.length)+'%">'+g.map(function(x){
+    return '<span data-stone="'+x+'" class="traceStone c'+(x>=104?4:Math.floor(x%52/13))+(play.added.indexOf(x)>=0?' fresh':'')+'"><b>'+(x>=104?'★':x%13+1)+'</b></span>'
+   }).join('')+'</div>'
+  }).join('')+'</div>'
+ }
+ var name=state.players[(play.turn-1)%state.players.length].n;
+ return '<div class="trace"><div class="traceTitle">'+esc(name)+' · '+tr('tah ','turno ')+play.turn+'</div>'+
+ (play.before&&play.before.length?'<div class="traceOld"><strong>'+tr('Před tahem','Antes')+'</strong>'+rows(play.before)+'</div>':'')+
+ '<div class="traceNew"><strong>'+(play.before===null?tr('Poslední vyložení','Última jugada'):play.before.length?tr('Po tahu','Después'):tr('Nové řady','Grupos nuevos'))+'</strong>'+rows(play.after)+'</div>'+
+ '<div class="traceKey">'+tr('Ze stojánku','Del atril')+' · +'+play.added.length+'</div></div>'
+}
+function animatePlay(root){
+ if(!root.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var stones=root.querySelectorAll('.traceNew [data-stone]');
+ for(var i=0;i<stones.length;i++){
+  var el=stones[i],old=root.querySelector('.traceOld [data-stone="'+el.dataset.stone+'"]');
+  if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel()});
+  var from='translateY(-.5em) scale(.8)';
+  if(old){
+   var a=old.getBoundingClientRect(),b=el.getBoundingClientRect();
+   from='translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px) scale('+(a.width/b.width)+')'
+  }
+  el.animate([{transform:from,opacity:old ? .48 : 0},{transform:'none',opacity:1}],
+   {duration:old?1050:520,delay:(old?260:780)+Math.min(i,15)*24,fill:'backwards',easing:'ease-in-out'})
+ }
+}
+
 // Server owns the deal. The invitation opens a seat, never an existing hand.
 const endpoint='https://kupmirum-tahy.bakedpigeon16.chatgpt.site/turn';
 const token32=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -688,6 +754,7 @@ function receive(r,data){
  const turn=turnEffects(r.s,data.s);
  const seat=r.s.t%r.s.players.length;
  const rivalDraw=r.ready&&seat!==r.seat&&data.s.t===r.s.t+1&&data.s.bag.length<r.s.bag.length;
+ r.review=rememberPlay(r.s,data.s,r.review);
  Object.assign(r,data);delete r.d;save();
  if(rec===r){
   cancelDrag();openGame(r,true,turn);
@@ -763,7 +830,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.8.2</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.8.3</span>'
 }
 function menu(){
  settle();
@@ -843,7 +910,7 @@ function readTurn(){
  if(old&&(old.s.t>=g.t||old.s.end||!g.end&&old.seat!==seat||!same(old.s.players.map(p=>p.n),g.players.map(p=>p.n)))){
  $('#bad').textContent=tr('Starší tah, duplicita nebo tah pro jiného hráče.','Turno antiguo, repetido o para otro jugador.');return}
  dialog(esc(g.title),'<p>'+(g.end?tr('Konečný výsledek','Resultado final'):tr('Hraješ jako ','Juegas como ')+esc(current(g).n))+'</p>'+finishBtns(btn('accept',tr('Otevřít','Abrir'),'primary')));
- $('[data-act=accept]').onclick=()=>{if(old){old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
+ $('[data-act=accept]').onclick=()=>{if(old){old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
 }
 function mail(){
  settle();
@@ -875,7 +942,7 @@ function result(){
   '<div class="salute">'+(tie?'':crown)+'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1></div>'+
   '<div class="standings"><small>'+tr('Body v ruce','Puntos en la mano')+'</small>'+
   rank.map(p=>'<div class="score line spread '+(winners.includes(p)?'leader':'')+'"><b>'+esc(p.n)+'</b><strong>'+points(p.h)+'</strong></div>').join('')+
-  '<div class="line replay">'+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
+  '<div class="line replay">'+reviewButton()+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
 }
 
 const msg=k=>({
@@ -1127,7 +1194,7 @@ function statusLine(){
  else txt=tr('Přidej kámen nebo lízni.','Añade una ficha o roba.');
  $('#info').textContent=txt;
  if(s.mode==='bot'&&busy())$('#info').innerHTML=msg('busy').replace('…','<span class="thinking"><i>.</i><i>.</i><i>.</i></span>');
- $('#context').innerHTML=context;
+ $('#context').innerHTML=context||reviewButton();
  let error=busy()||check(s,d);
  $('[data-act=play]').style.opacity=error?'.56':'1';
  document.querySelectorAll('[data-x]').forEach(e=>{let chosen=sel.includes(+e.dataset.x);e.classList.toggle('sel',chosen);e.setAttribute('aria-pressed',chosen)})
@@ -1242,6 +1309,7 @@ function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  if(!valid(next))throw Error('invalid state');
  const turn=turnEffects(s,next);
+ rec.review=rememberPlay(s,next,rec.review);
  closeBox();s=next;rec.s=s;delete rec.d;save();sel=[];historySteps=[];d=draft(s);
  if(s.end)return finishScene(turn);
  if(s.mode==='local'||s.mode==='mail'){
@@ -1284,6 +1352,16 @@ function magnify(cx,cy){
 function toolsMenu(){
  dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+'</div>')
 }
+function reviewLabel(){return tr('Cos udělal?','¿Qué hiciste?')}
+function reviewButton(){
+ return rec.review||s.t&&s.last.length?btn('review','↶ '+reviewLabel()):''
+}
+function showReview(){
+ const play=rec.review||rememberPlay(null,s,null);
+ if(!play)return;
+ dialog(reviewLabel(),playSummary(play,s,tr,esc)+'<div class="traceActions">'+btn('repeatPlay',tr('↶ Přehrát znovu','↶ Repetir'),'soft')+'</div>');
+ animatePlay(modal)
+}
 function act(a){
  let [key,id]=a.split(':');
  if($('#game')?.inert)return;
@@ -1293,6 +1371,8 @@ function act(a){
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
+  case 'review':showReview();break;
+  case 'repeatPlay':animatePlay(modal);break;
   case 'close':closeBox();break;
   case 'home':menu();break;
   case 'tools':toolsMenu();break;

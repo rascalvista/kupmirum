@@ -17,8 +17,14 @@ button:focus,button:hover{background:#ffbf40;color:#141414;outline:3px solid whi
 .last{border-bottom:.05em solid #8af5d6;animation:arrive .48s ease-out}
 @keyframes arrive{from{transform:translateY(-.55em);opacity:.2}}
 #state{color:#8af5d6}#turn{max-width:48vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#end{font-size:4vh;color:#ffbf40}
-</style>
-<header><strong>kupmirum <em>TV</em></strong><div><button id="lang">ES</button><button id="full">⛶</button><button id="reset">Nová hra</button></div></header>
+#review{color:#8af5d6}#review:focus,#review:hover{color:#151515}
+#main.reviewing{overflow:auto;justify-content:flex-start;padding:1vh 0}
+#main.reviewing .trace{margin:auto;width:100%;font-size:3vh}
+#main.reviewing .traceRows{font-size:9vh}
+#main.reviewing .traceOld,#main.reviewing .traceNew{padding:.35em 0}
+#main.reviewing .trace.dense .traceRows{font-size:5.6vh}
+</style><link rel="stylesheet" href="../src/review.css?v=083">
+<header><strong>kupmirum <em>TV</em></strong><div><button id="review" hidden></button><button id="lang">ES</button><button id="full">⛶</button><button id="reset">Nová hra</button></div></header>
 <main id="main"></main>
 <footer><span id="state"></span><b id="turn"></b><span id="left"></span></footer>
-<script src="qr.js"></script><script src="tv.js?v=082"></script></html>
+<script src="qr.js"></script><script src="../src/review.js?v=083"></script><script src="tv.js?v=083"></script></html>
