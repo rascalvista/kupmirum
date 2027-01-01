@@ -296,21 +296,34 @@ function render(keep=false,fx={}){
  gleam(fx.turn,fx.turn?.seat===rec.seat?0:680);
  idleRack()
 }
-let idleTimer;
+let idleTimer,lastNudge;
+function nudgeRack(rack){
+ if(s.end||busy()||!same(d.board,s.board))return;
+ const advice=suggest(s,d);
+ if(!advice)return;
+ const view=$('#rackScroll').getBoundingClientRect();
+ const tiles=Array.from(rack.children).filter(el=>{
+  const id=Number(el.dataset.x);
+  if(!d.h.includes(id)||advice.h.includes(id))return false;
+  const r=el.getBoundingClientRect();
+  return r.left>=view.left&&r.right<=view.right
+ });
+ if(!tiles.length)return;
+ const choices=tiles.length>1?tiles.filter(el=>el.dataset.x!==lastNudge):tiles;
+ const stone=choices[Math.floor(Math.random()*choices.length)];
+ lastNudge=stone.dataset.x;
+ stone.animate([
+  {transform:'none'},{transform:'translateY(3%) rotate(9deg)',offset:.53},
+  {transform:'translateY(3%) rotate(9deg)',offset:.76},{transform:'rotate(-3deg)',offset:.9},{transform:'none'}
+ ],{duration:1550,easing:'ease-in-out'})
+}
 function idleRack(){
  clearTimeout(idleTimer);
  if(!motionOK()||!$('#game'))return;
  idleTimer=setTimeout(()=>{
   const rack=$('#rack');
   if(!rack)return;
-  if(!document.hidden&&!drag&&!modal.open&&!sel.length&&rack.childElementCount>1){
-   const view=$('#rackScroll').getBoundingClientRect();
-   const tiles=Array.from(rack.children).filter(el=>{const r=el.getBoundingClientRect();return r.left>=view.left&&r.right<=view.right});
-   tiles[Math.floor(Math.random()*tiles.length)]?.animate([
-    {transform:'none'},{transform:'translateY(3%) rotate(9deg)',offset:.53},
-    {transform:'translateY(3%) rotate(9deg)',offset:.76},{transform:'rotate(-3deg)',offset:.9},{transform:'none'}
-   ],{duration:1550,easing:'ease-in-out'})
-  }
+  if(!document.hidden&&!drag&&!modal.open&&!sel.length&&rack.childElementCount)nudgeRack(rack);
   idleRack()
  },19000)
 }

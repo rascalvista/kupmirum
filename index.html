@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.8.1</title>
+<title>kupmirum · 0.8.2</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -763,7 +763,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.8.1</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.8.2</span>'
 }
 function menu(){
  settle();
@@ -1035,21 +1035,34 @@ function render(keep=false,fx={}){
  gleam(fx.turn,fx.turn?.seat===rec.seat?0:680);
  idleRack()
 }
-let idleTimer;
+let idleTimer,lastNudge;
+function nudgeRack(rack){
+ if(s.end||busy()||!same(d.board,s.board))return;
+ const advice=suggest(s,d);
+ if(!advice)return;
+ const view=$('#rackScroll').getBoundingClientRect();
+ const tiles=Array.from(rack.children).filter(el=>{
+  const id=Number(el.dataset.x);
+  if(!d.h.includes(id)||advice.h.includes(id))return false;
+  const r=el.getBoundingClientRect();
+  return r.left>=view.left&&r.right<=view.right
+ });
+ if(!tiles.length)return;
+ const choices=tiles.length>1?tiles.filter(el=>el.dataset.x!==lastNudge):tiles;
+ const stone=choices[Math.floor(Math.random()*choices.length)];
+ lastNudge=stone.dataset.x;
+ stone.animate([
+  {transform:'none'},{transform:'translateY(3%) rotate(9deg)',offset:.53},
+  {transform:'translateY(3%) rotate(9deg)',offset:.76},{transform:'rotate(-3deg)',offset:.9},{transform:'none'}
+ ],{duration:1550,easing:'ease-in-out'})
+}
 function idleRack(){
  clearTimeout(idleTimer);
  if(!motionOK()||!$('#game'))return;
  idleTimer=setTimeout(()=>{
   const rack=$('#rack');
   if(!rack)return;
-  if(!document.hidden&&!drag&&!modal.open&&!sel.length&&rack.childElementCount>1){
-   const view=$('#rackScroll').getBoundingClientRect();
-   const tiles=Array.from(rack.children).filter(el=>{const r=el.getBoundingClientRect();return r.left>=view.left&&r.right<=view.right});
-   tiles[Math.floor(Math.random()*tiles.length)]?.animate([
-    {transform:'none'},{transform:'translateY(3%) rotate(9deg)',offset:.53},
-    {transform:'translateY(3%) rotate(9deg)',offset:.76},{transform:'rotate(-3deg)',offset:.9},{transform:'none'}
-   ],{duration:1550,easing:'ease-in-out'})
-  }
+  if(!document.hidden&&!drag&&!modal.open&&!sel.length&&rack.childElementCount)nudgeRack(rack);
   idleRack()
  },19000)
 }

@@ -15,7 +15,7 @@ function render(){
  $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
  $('turn').textContent=$('left').textContent='';
  if(!room){
-  $('state').textContent='KupMiRum · 0.8.1';
+  $('state').textContent='KupMiRum · 0.8.2';
   main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
   var buttons=$('choose').children;
   for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
