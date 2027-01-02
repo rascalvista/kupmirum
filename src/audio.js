@@ -61,7 +61,7 @@ function reactionSound(k){
   amp.gain.exponentialRampToValueAtTime(.0001,end);amp.connect(voiceBus);src.start(at);src.stop(end)
  }
  switch(k){
-  case 'web':fx(.04,.54,750,5400,'noise',.32);fx(.54,.42,660,125);break;
+  case 'web':fx(.03,.78,3900,550,'noise',.24);break;
   case 'poke':for(const t of [.45,1.1,1.74]){playCue('knock',t);fx(t,.18,380,78)}break;
   case 'tomato':fx(.43,.64,1200,120,'noise',.45);fx(.44,.35,300,42);playCue('lick',.46,.72,.7);break;
   case 'clock':for(let i=0;i<7;i++)fx(.32+i*.16,.18,1420,1390,'triangle',.064);break;

@@ -153,22 +153,6 @@ def render(k):
  else:other(k)
  s.render.resolution_x=s.render.resolution_y=size
  s.render.filepath=os.path.join(out,k+'.webp');b.ops.render.render(write_still=True)
-def spider(k):
- # The eight legs are articulated separately at playback.
- ball(0,1.1,-.38,3.18,3.18,2.38,violet)
- for i in [-1,1]:
-  ball(1.47*i,3.46,.75,.48,.45,.27,lilac)
-  ball(2.44*i,2.73,.63,.24,m=lilac)
- ball(0,-.7,0,3.55,3.12,2.5,purple)
- for i in [-1,1]:
-  ball(i*2.39,1.27,1.4,.4,m=ink)
-  ball(i*2.32,1.38,1.78,.09,m=glow)
-  if k=='blink':closed(i*1.35,-.18,2.61,1.43)
-  else:eye(i*1.35,-.18,2.18,1.45,-.17*i,-.12)
-  ball(i*2.18,-1.98,1.89,.57,.27,.25,pink,10*i)
-  o=lathe([(-3.23,.02,i*.39,2.08),(-2.63,.32,i*.68,2.31),(-2.19,.33,i*.74,2.27),(-2.14,.01,i*.74,2.21)],pearl,2)
- ball(0,-2.36,2.08,.96,.53,.23,ink)
- ball(0,-2.62,2.24,.45,.23,.13,coral)
 def nightcap():
  p=mark()
  lathe([(-.18,1.69),(.2,1.79),(.96,1.5,-.3), (1.76,1.05,-1.2),(1.89,.61,-2.66),(1.51,.45,-3.18),(.77,.22,-3.62),(-.04,.018,-3.76)],blue,2)
@@ -245,7 +229,6 @@ def happyClock():
  ball(0,-.44,1.77,.36,m=ruby)
  group(p,scale=.99)
 def other(k):
- if k in ['web','blink']:spider(k)
  if k in ['sleep','kiss','eyes','right','shut','lick']:face(k)
  if k=='heart':heart()
  if k=='clock':happyClock()
@@ -254,11 +237,6 @@ def other(k):
  if k=='rum':glass()
  if k=='gas':gas()
  if k=='tongue':tongue()
- if k=='leg':
-  tube([(-4.3,1,0,1.42),(-1.7,1.41,.2,1.2),(1.83,1.75,.3,.86),(2.98,1.25,0,.92),(3.86,-.57,.14,.83),(4.13,-2.61,.71,.56)],.575,violet)
-  ball(1.96,1.67,.35,.65,.59,.63,purple)
-  ball(4.12,-2.55,.61,.52,.71,.55,lilac,-8)
-
  if k=='star':
   for j in range(2):
    w=mark()

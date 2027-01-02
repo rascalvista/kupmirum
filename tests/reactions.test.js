@@ -24,10 +24,10 @@ new vm.Script(fs.readFileSync('index.html','utf8').split('<script>')[1].split('<
 console.log('11 reactions, recipient menu, display queue, deduplication and mute OK')
 const layers=fs.readFileSync('src/cast.css','utf8');
 const frames=[...layers.matchAll(/\.km-([a-z]+)\{background-image:url\(data:image\/webp;base64,([^)]+)/g)];
-assert.equal(frames.length,21);
+assert.equal(frames.length,18);
 for(const [_,k,encoded] of frames)assert.equal(Buffer.from(encoded,'base64').toString('ascii',8,12),'WEBP',k);
 for(const [k] of ctx.reactionList){
- const html=ctx.rxScene(k);assert(html.includes('km-'+k));
+ const html=ctx.rxScene(k);assert(html.includes(k==='web'?'rxWeb':'km-'+k));
  for(const [,part] of html.matchAll(/km-([a-z]+)/g))assert(frames.some(([,n])=>part===n),part);
 }
 ctx.document.createElement=()=>({setAttribute(){},remove(){}});
@@ -38,4 +38,18 @@ for(const spanish of [false,true]){
  assert(html.includes('km-wink')&&html.includes('km-win'));
  assert(html.includes(spanish?'¡PUNTITA!':'ŠPIČKA!'));
 }
-console.log('All 21 3D layers, 11 effects and both win titles verified')
+console.log('All 18 3D layers, 11 effects and both win titles verified')
+let done=0,strokes=0;
+const wipe={querySelector:()=>({style:{},appendChild:()=>strokes++}),focus(){},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,width:400,height:800}),classList:{add(){}}};
+ctx.document.documentElement={lang:'cs'};
+ctx.document.createElementNS=()=>({setAttribute(){}});
+ctx.wipeWeb(wipe,()=>done++);
+function swipe(x,y){
+ const e={clientX:x,clientY:y,pointerId:1,button:0,preventDefault(){}};
+ wipe.onpointerdown(e);wipe.onpointermove({...e,clientY:800-y});wipe.onpointerup(e)
+}
+swipe(100,400);assert.equal(strokes,0);
+swipe(100,0);swipe(100,0);assert.equal(done,0);
+swipe(300,0);assert.equal(done,1);
+assert(!ctx.rxScene('web').includes('km-web'));
+console.log('Tap, repeated stroke and two full wipes OK')

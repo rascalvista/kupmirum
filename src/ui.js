@@ -775,7 +775,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerup',enableAudio,true);
 document.addEventListener('keydown',enableAudio,true);
 document.addEventListener('click',enableAudio,true);
-const mobileFx=reactionPlayer(room=>db.effects!==false&&s?.id===room&&!s.end&&$('#game')&&!modal.open,reactionSound);
+const mobileFx=reactionPlayer(room=>db.effects!==false&&s?.id===room&&!s.end&&$('#game')&&!modal.open,reactionSound,{wipe:true,before:cancelDrag});
 function reactionMenu(to){
  if(!s||s.end||to===ownSeat()||db.effects===false)return;
  dialog(esc(s.players[to].n),'<div class="rxGrid">'+reactionList.map(([k,cz,es])=>
@@ -813,14 +813,14 @@ function previewEffect(k){
  if(!rec?.winTest||!modal.open)return;
  const game=$('#game'),r=rec;
  closeBox();
- const sample=reactionPlayer(()=>true,reactionSound);
- game.inert=true;
- if(k==='win')tipCelebration(tr);
- else sample.receive(s.id,[{effect:k,from:0,to:1,at:0}],s.players);
- setTimeout(()=>{
+ function backToSamples(){
   game.inert=false;
   if(r===rec&&!s.end&&!modal.open)previewPicker()
- },k==='win'?3000:2620)
+ }
+ const sample=reactionPlayer(()=>true,reactionSound,{wipe:true,finished:backToSamples});
+ game.inert=true;
+ if(k==='win'){tipCelebration(tr);setTimeout(backToSamples,3000)}
+ else sample.receive(s.id,[{effect:k,from:0,to:1,at:0}],s.players)
 }
 function startWinTest(preview=false){
  const game=practice(tr('Test výhry','Prueba de victoria'),you(),cpu());

@@ -1,5 +1,5 @@
 /* The picker and the big animations use exactly the same pieces. */
-.kmPart,.rxPair,.rxArt,.rxLegs{display:block;position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}
+.kmPart,.rxPair,.rxArt{display:block;position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}
 .rxGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .rxGrid button{flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#3b3d48,#24252b 72%);box-shadow:inset 0 1px 0 #ffffff10,0 2px 3px #0003;border:1px solid #ffffff0f;border-radius:14px;padding:8px 1px;font-size:14px;gap:4px;letter-spacing:-.02em}
 .rxGrid button:hover,.rxGrid button:focus-visible{background:radial-gradient(ellipse at top,#366257,#1b3330);color:#8af5d6}
@@ -17,10 +17,7 @@ dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
  .rxGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .rxGrid button{font-size:13px}
 }
-.rxArt .rxLegs{height:100%;width:100%;overflow:visible}
-.rxMirror{transform:scaleX(-1)}
-.rxJoint{position:absolute;left:71%;width:48%;height:48%;transform-origin:5% 40%}
-.rxArt-web{transform:scale(.8)}
+.rxArt-web{transform:scale(.92)}
 .rxArt-poke{transform:rotate(-12deg)}
 .rxArt-sleep{transform:scale(1.28)}
 .rxArt-lick .km-tongue{transform:translateY(26%) scale(.36,.44)}
@@ -43,21 +40,15 @@ dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
 .rxRipple{position:absolute;top:50%;left:50%;width:38vmin;height:38vmin;margin:-19vmin;border-radius:50%;border:1.6vmin solid #fff4bc;box-shadow:inset 0 0 4vmin #ffc44066;animation:rxRipple .41s ease-out both}
 @keyframes rxRipple{0%{transform:scale(.02);opacity:0}18%{opacity:.82}100%{transform:scale(1.6);opacity:0}}
 /* Pavučina */
-.rx-web{--halo:#985df64d;background-color:#100c2280}
-.rxWeb{position:absolute;inset:0;width:100%;height:100%;animation:rxSpread 2.52s both}
-@keyframes rxSpread{0%{transform:scale(.02) rotate(-10deg)}19%{transform:scale(1.08) rotate(2deg)}29%{transform:scale(.98)}39%,84%{transform:none}100%{transform:scale(1.2);opacity:0}}
-.rx-web .rxActor{width:37vmin;height:37vmin;margin:-18.5vmin;animation:rxSpider 2.55s both}
-.rxThread{position:absolute;left:50%;bottom:50%;height:80vh;width:2px;background:#fff;animation:rxSpider 2.55s both}
-@keyframes rxSpider{0%,10%{transform:translateY(-79vh)}33%{transform:translateY(11vh)}46%{transform:translateY(-3vh)}58%{transform:translateY(4vh)}71%{transform:translateY(0)}82%{transform:translateY(3vh)}100%{transform:translateY(-80vh)}}
-.rx-web .rxArt{animation:rxPendulum 1.18s ease-in-out infinite alternate;transform-origin:center 25%}
-@keyframes rxPendulum{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-.rx-web .rxLeg{transform-origin:5% 40%;animation:rxScuttle .29s ease-in-out infinite alternate}
-.rx-web .rxJoint:nth-child(2) .rxLeg{animation-delay:-.1s}
-.rx-web .rxJoint:nth-child(3) .rxLeg{animation-delay:-.2s}
-.rx-web .rxJoint:nth-child(4) .rxLeg{animation-delay:-.3s}
-@keyframes rxScuttle{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
-.rx-web .km-blink,.rx-eyes .km-shut,.rx-eyes .km-right{opacity:0;animation:rxBlink 2.55s steps(1) both}
-.rx-web .km-web,.rx-eyes .km-eyes{animation:rxOpen 2.55s steps(1) both}
+.rxStage.rx-web{background:none}
+.rxWeb{display:block;width:100%;height:100%;overflow:hidden}
+.rx-web .rxSilk{transform-origin:0 0;animation:rxGrow .81s cubic-bezier(.15,.55,.31,1) both}
+@keyframes rxGrow{from{transform:scale(.06);opacity:0}to{transform:scale(1);opacity:.86}}
+.rxStage.rxWipe{animation:none;pointer-events:auto!important;touch-action:none;cursor:grab;outline:0;transition:opacity .21s}
+.rxWipe:active{cursor:grabbing}
+.rxWipe.rxDone,.rxWipe.rxClean{opacity:0}
+.rxHint{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;padding:.68em 1em;color:#fff4da;background:#151525f2;border:1px solid #c8d8ff66;border-radius:1em;font-weight:700;transition:opacity .18s}
+.rx-eyes .km-shut,.rx-eyes .km-right{opacity:0;animation:rxBlink 2.55s steps(1) both}
 @keyframes rxBlink{0%,45%,74%{opacity:0}40%,69%{opacity:1}}
 @keyframes rxOpen{0%,45%,74%{opacity:1}40%,69%{opacity:0}}
 /* Kontrola */
