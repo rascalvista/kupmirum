@@ -154,7 +154,7 @@ def render(k):
  s.render.resolution_x=s.render.resolution_y=size
  s.render.filepath=os.path.join(out,k+'.webp');b.ops.render.render(write_still=True)
 def spider(k):
- # The silk and the jointed legs are drawn at playback resolution.
+ # The eight legs are articulated separately at playback.
  ball(0,1.1,-.38,3.18,3.18,2.38,violet)
  for i in [-1,1]:
   ball(1.47*i,3.46,.75,.48,.45,.27,lilac)
@@ -254,6 +254,11 @@ def other(k):
  if k=='rum':glass()
  if k=='gas':gas()
  if k=='tongue':tongue()
+ if k=='leg':
+  tube([(-4.3,1,0,1.42),(-1.7,1.41,.2,1.2),(1.83,1.75,.3,.86),(2.98,1.25,0,.92),(3.86,-.57,.14,.83),(4.13,-2.61,.71,.56)],.575,violet)
+  ball(1.96,1.67,.35,.65,.59,.63,purple)
+  ball(4.12,-2.55,.61,.52,.71,.55,lilac,-8)
+
  if k=='star':
   for j in range(2):
    w=mark()

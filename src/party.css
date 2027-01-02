@@ -4,7 +4,7 @@
 .tipKing{position:absolute;width:54%;height:100%;left:0;top:0;animation:tipArrive 2.93s both;transform-origin:47% 60%}
 .tipKing .km-win,.tipKing .km-wink{filter:drop-shadow(0 1.8vmin 2.3vmin #10071dbb)}
 .tipKing .km-win{animation:tipEye 2.93s steps(1) both}
-.tipKing .km-wink{opacity:0;animation:tipEye 2.93s steps(1) reverse both}
+.tipKing .km-wink{opacity:0;animation:tipWink 2.93s steps(1) both}
 .tipKing .km-star,.tipWord .km-star{width:24%;height:24%;left:72%;top:43%;animation:tipGlint .63s .52s both}
 .tipWord{position:absolute;left:47%;width:52%;text-align:center;animation:tipLetters 2.93s both;transform-origin:left center}
 .tipWord b{display:block;position:relative;font:700 min(13.9vw,22vh)/1.44 Barlow,Impact,sans-serif;letter-spacing:-.025em;white-space:nowrap;transform:skewX(-7deg);color:#ab4a0b;text-shadow:0 .018em #a73d04,0 .042em #872e04,0 .078em #591f08,0 .12em .14em #16051bb0}
@@ -17,6 +17,7 @@
 .tipSpray .tipFoil:nth-child(5n){background:linear-gradient(135deg,#e74764,#ffc072)}
 @keyframes tipFade{0%,100%{opacity:0}7%,89%{opacity:1}}
 @keyframes tipEye{0%,51%,62%,100%{opacity:1}52%,61%{opacity:0}}
+@keyframes tipWink{0%,62%{opacity:0}52%{opacity:1}}
 @keyframes tipBeams{0%,16%{opacity:0;transform:rotate(-25deg) scale(.5)}31%{opacity:1}100%{transform:rotate(12deg)}}
 @keyframes tipArrive{0%,5%{transform:translateX(-104vw) rotate(-23deg)}21%{transform:translateX(5%) rotate(-7deg) scale(1.11)}31%{transform:translateX(-4%) rotate(5deg) scale(.96)}43%,74%{transform:none}53%{transform:translateY(-3%) rotate(-6deg)}83%{transform:translateX(7%) rotate(6deg)}100%{transform:translateX(-106vw) rotate(-23deg)}}
 @keyframes tipLetters{0%,18%{transform:scale(.06) rotate(7deg);opacity:0}28%{transform:scale(1.12) rotate(-8deg);opacity:1}37%{transform:scale(.97) rotate(-3deg)}49%,84%{transform:rotate(-5deg)}100%{transform:rotate(4deg) scale(.75);opacity:0}}

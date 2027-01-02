@@ -7,4 +7,4 @@ render() {
 render 728 'win wink'
 render 512 'web blink sleep kiss eyes right shut lick clock'
 render 576 'tomato splat poke tongue gas clap rum'
-render 240 'heart star'
+render 240 'heart star leg'

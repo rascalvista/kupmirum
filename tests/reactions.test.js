@@ -24,7 +24,7 @@ new vm.Script(fs.readFileSync('index.html','utf8').split('<script>')[1].split('<
 console.log('11 reactions, recipient menu, display queue, deduplication and mute OK')
 const layers=fs.readFileSync('src/cast.css','utf8');
 const frames=[...layers.matchAll(/\.km-([a-z]+)\{background-image:url\(data:image\/webp;base64,([^)]+)/g)];
-assert.equal(frames.length,20);
+assert.equal(frames.length,21);
 for(const [_,k,encoded] of frames)assert.equal(Buffer.from(encoded,'base64').toString('ascii',8,12),'WEBP',k);
 for(const [k] of ctx.reactionList){
  const html=ctx.rxScene(k);assert(html.includes('km-'+k));
@@ -38,4 +38,4 @@ for(const spanish of [false,true]){
  assert(html.includes('km-wink')&&html.includes('km-win'));
  assert(html.includes(spanish?'¡PUNTITA!':'ŠPIČKA!'));
 }
-console.log('All 20 3D layers, 11 effects and both win titles verified')
+console.log('All 21 3D layers, 11 effects and both win titles verified')

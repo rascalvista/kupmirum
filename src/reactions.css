@@ -18,6 +18,8 @@ dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
  .rxGrid button{font-size:13px}
 }
 .rxArt .rxLegs{height:100%;width:100%;overflow:visible}
+.rxMirror{transform:scaleX(-1)}
+.rxJoint{position:absolute;left:71%;width:48%;height:48%;transform-origin:5% 40%}
 .rxArt-web{transform:scale(.8)}
 .rxArt-poke{transform:rotate(-12deg)}
 .rxArt-sleep{transform:scale(1.28)}
@@ -49,8 +51,11 @@ dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
 @keyframes rxSpider{0%,10%{transform:translateY(-79vh)}33%{transform:translateY(11vh)}46%{transform:translateY(-3vh)}58%{transform:translateY(4vh)}71%{transform:translateY(0)}82%{transform:translateY(3vh)}100%{transform:translateY(-80vh)}}
 .rx-web .rxArt{animation:rxPendulum 1.18s ease-in-out infinite alternate;transform-origin:center 25%}
 @keyframes rxPendulum{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-.rx-web .rxLeg{transform-origin:20px 55px;animation:rxScuttle .27s infinite alternate}
-@keyframes rxScuttle{to{transform:rotate(13deg)}}
+.rx-web .rxLeg{transform-origin:5% 40%;animation:rxScuttle .29s ease-in-out infinite alternate}
+.rx-web .rxJoint:nth-child(2) .rxLeg{animation-delay:-.1s}
+.rx-web .rxJoint:nth-child(3) .rxLeg{animation-delay:-.2s}
+.rx-web .rxJoint:nth-child(4) .rxLeg{animation-delay:-.3s}
+@keyframes rxScuttle{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .rx-web .km-blink,.rx-eyes .km-shut,.rx-eyes .km-right{opacity:0;animation:rxBlink 2.55s steps(1) both}
 .rx-web .km-web,.rx-eyes .km-eyes{animation:rxOpen 2.55s steps(1) both}
 @keyframes rxBlink{0%,45%,74%{opacity:0}40%,69%{opacity:1}}
@@ -59,6 +64,8 @@ dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
 .rx-eyes .rxActor{top:73%;width:66vmin;height:66vmin;margin:-33vmin;animation:rxPeek 2.54s both}
 @keyframes rxPeek{0%,100%{transform:translateY(76vh)}20%,37%{transform:translate(-9%,-4%) rotate(-8deg)}47%,66%{transform:translate(10%,0) rotate(8deg)}76%,84%{transform:translate(-4%,-6%) rotate(-5deg)}}
 .rx-eyes .km-right{animation-name:rxRightLook}
+.rx-eyes .km-eyes{animation-name:rxLeftLook}
+@keyframes rxLeftLook{0%,74%{opacity:1}40%{opacity:0}}
 @keyframes rxRightLook{0%,69%{opacity:0}45%{opacity:1}}
 /* Šťouch */
 .rx-poke{--halo:#33e1bb40}

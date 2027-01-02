@@ -12,12 +12,9 @@ function rxPart(k,extra){
 function rxSpider(){
  var limbs='';
  for(var i=0;i<4;i++){
-  var x=17+i*2,y=39+i*9;
-  for(var side=-1;side<=1;side+=2){
-   limbs+='<g transform="scale('+side+' 1)"><path class="rxLeg" style="animation-delay:-'+(.12*i+.05*side)+'s" d="M18 '+y+' Q'+(x+26)+' '+(y+i*4-15)+' '+(x+32)+' '+(y+i*6-18)+' Q'+(x+40)+' '+(y+i*7-20)+' '+(x+42-i*3)+' '+(y+i*7-2)+'"/></g>'
-  }
+  limbs+='<span class="rxJoint" style="top:'+(16+i*8)+'%;transform:rotate('+(-28+i*20)+'deg)">'+rxPart('leg','rxLeg')+'</span>'
  }
- return '<svg class="rxLegs" viewBox="-50 0 100 100"><g stroke="#9756ec" stroke-width="5.6" fill="none" stroke-linecap="round">'+limbs+'</g></svg>'
+ return '<span class="rxLegs">'+limbs+'</span><span class="rxLegs rxMirror">'+limbs+'</span>'
 }
 function rxIcon(k,live){
  var art=rxPart(k);
