@@ -362,3 +362,16 @@ dialog:has(.trace) header{margin-bottom:5px}
  dialog:has(.trace){padding:8px 14px;max-height:97dvh}
  .traceActions{margin-top:5px}
 }
+#pinForm input#pinCode{font:700 29px/1 monospace;letter-spacing:.22em;text-align:center;color:#8af5d6}
+#pinForm .line.end{margin-top:12px}
+#byLink{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#byLink summary{cursor:pointer;color:var(--grey);padding:6px 0}
+.voteBtns{display:flex;gap:8px;justify-content:center}
+.voteBtns button{border:1px solid var(--line);border-radius:8px;padding:7px 16px}
+.voteBtns .yes{border-color:#8af5d6;color:#8af5d6}
+.voteBtns .yes[aria-pressed=true]{background:#8af5d6;color:#142725}
+.voteBtns .no[aria-pressed=true]{background:#ff8878;color:#261411}
+#voteBox+.replay{margin-top:8px}
+.localVote{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.localVote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#voteBox small{display:block;color:var(--grey);margin-top:7px}

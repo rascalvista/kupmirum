@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.8.4</title>
+<title>kupmirum · 0.9.0</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -374,6 +374,19 @@ dialog:has(.trace) header{margin-bottom:5px}
  dialog:has(.trace){padding:8px 14px;max-height:97dvh}
  .traceActions{margin-top:5px}
 }
+#pinForm input#pinCode{font:700 29px/1 monospace;letter-spacing:.22em;text-align:center;color:#8af5d6}
+#pinForm .line.end{margin-top:12px}
+#byLink{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#byLink summary{cursor:pointer;color:var(--grey);padding:6px 0}
+.voteBtns{display:flex;gap:8px;justify-content:center}
+.voteBtns button{border:1px solid var(--line);border-radius:8px;padding:7px 16px}
+.voteBtns .yes{border-color:#8af5d6;color:#8af5d6}
+.voteBtns .yes[aria-pressed=true]{background:#8af5d6;color:#142725}
+.voteBtns .no[aria-pressed=true]{background:#ff8878;color:#261411}
+#voteBox+.replay{margin-top:8px}
+.localVote{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.localVote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#voteBox small{display:block;color:var(--grey);margin-top:7px}
 .trace{text-align:center;color:#fff4da;line-height:1.25}
 .traceTitle{font-weight:bold;font-size:1.15em;overflow-wrap:anywhere}
 .traceOld,.traceNew{padding:.75em 0}
@@ -399,6 +412,19 @@ dialog:has(.trace) header{margin-bottom:5px}
 @keyframes traceLick{0%,68%{transform:translateY(100%)}32%{transform:translateY(0) rotate(-12deg)}48%{transform:rotate(12deg)}100%{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.lickClip svg{animation:none}}
 @media(max-width:385px){.sequence{font-size:14px;gap:4px}}
+.tipShow{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden;background:#08080be8;animation:tipFade 2.55s both;display:flex;align-items:center}
+.tipSniff{width:49vw;flex:none;animation:tipEnter 2.45s both}
+.tipSniff svg{display:block;width:100%;animation:tipWiggle 2.45s both;transform-origin:left center}
+.tipShow b{color:#ffbf40;font:bold italic 9.3vw/1 Arial,sans-serif;letter-spacing:-.07em;text-shadow:0 .06em #7d361c;animation:tipPop 2.45s both}
+@keyframes tipFade{0%,100%{opacity:0}10%,84%{opacity:1}}
+@keyframes tipEnter{0%,9%,100%{transform:translateX(-104%)}34%,76%{transform:translateX(0)}49%,67%{transform:translateX(-4%)}}
+@keyframes tipWiggle{40%,58%,76%{transform:rotate(0)}47%,65%{transform:rotate(-4deg)}}
+@keyframes tipPop{0%,24%{transform:scale(.3);opacity:0}36%{transform:scale(1.09) rotate(-5deg);opacity:1}46%,85%{transform:rotate(-3deg)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tipShow,.tipShow *{animation:none!important}}
+.ballot{margin:.65em auto 0;text-align:center;color:#fff4da}
+.ballotNames{display:flex;justify-content:center;flex-wrap:wrap;gap:.25em .9em;font-size:.9em;margin:.4em 0;color:#c5c6c8;overflow-wrap:anywhere}
+.agree{color:#8af5d6}.decline{color:#ff8878}
+.roomPin{font:bold 2em/1.3 monospace;letter-spacing:.07em;color:#8af5d6;white-space:nowrap}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'use strict';
@@ -640,6 +666,30 @@ function toggleAudio(){
  else if(voiceBus)voiceBus.gain.value=0
 }
 
+function pinText(pin){
+ return pin.slice(0,3)+' '+pin.slice(3)
+}
+function votesView(players,votes,tr,esc){
+ votes=votes||[];
+ return '<div class="ballot"><strong>'+tr('Odveta?','¿Revancha?')+' · '+votes.filter(Boolean).length+' / '+players.length+'</strong><div class="ballotNames">'+players.map(function(p,i){
+  var v=votes[i];
+  return '<span class="'+(v===true?'agree':v===false?'decline':'')+'">'+esc(p.n)+' '+(v===true?'✓':v===false?'×':'…')+'</span>'
+ }).join('')+'</div></div>'
+}
+function tipCelebration(tr){
+ var el=document.createElement('div');
+ el.className='tipShow';el.setAttribute('aria-hidden','true');
+ el.innerHTML='<div class="tipSniff"><svg viewBox="0 0 310 170" fill="none">'+
+ '<defs><linearGradient id="skinTip" x2=".28" y2="1"><stop stop-color="#ffe4ae"/><stop offset=".58" stop-color="#ffa480"/><stop offset="1" stop-color="#c54555"/></linearGradient><radialGradient id="blushTip"><stop stop-color="#ff5968"/><stop offset="1" stop-color="#ff5968" stop-opacity="0"/></radialGradient></defs>'+
+ '<path d="M-5 5Q38 3 82 35C128 69 163 78 244 88Q263 91 250 103Q229 123 146 132Q121 149 79 141Q28 137 -5 167" fill="url(#skinTip)" stroke="#53222e" stroke-width="5"/>'+
+ '<ellipse cx="213" cy="99" rx="39" ry="17" fill="url(#blushTip)"/><path d="M50 99Q73 58 125 94Q150 112 146 132Q127 149 88 140" fill="url(#skinTip)" stroke="#b95250" stroke-width="4"/>'+
+ '<path d="M82 130Q91 104 121 125Q136 139 116 135Q92 126 82 130" fill="#642137"/><path d="M82 94Q99 86 113 99M165 87L216 95" stroke="#fff1d2" stroke-width="7" stroke-linecap="round"/>'+
+ '<path d="M268 71L284 53M275 93L300 90M267 114L285 130" stroke="#ffc548" stroke-width="6" stroke-linecap="round"/></svg></div>'+
+ '<b>'+tr('Špička!','¡Puntita!')+'</b>';
+ document.body.appendChild(el);
+ setTimeout(function(){el.remove()},2650)
+}
+
 // Public table snapshots only. Keep the last play through draws and passes.
 function rememberPlay(old,next,previous){
  if(!next.t||!next.board||!next.board.length)return null;
@@ -761,6 +811,8 @@ const syncing=new Set(),sending=new Set(),offline=new Set();
 let nextPoll=0;
 function netError(e){
  return ({
+  limit:tr('Příliš mnoho pokusů. Zkus to za minutu.','Demasiados intentos. Prueba en un minuto.'),
+  pin:tr('PIN neplatí nebo je stůl plný. Zkontroluj PIN v čekárně.','El PIN no es válido o la mesa está llena. Revisa el PIN en la sala.'),
   name:tr('Zvol jiné jméno.','Elige otro nombre.'),
   full:tr('Partie je plná. Vrať se v původním prohlížeči.','Partida completa. Usa el navegador con el que entraste.'),
   denied:tr('Neplatná pozvánka nebo klíč hráče.','Invitación o clave incorrecta.'),
@@ -783,7 +835,11 @@ function invitation(r){return 'https://rascalvista.github.io/kupmirum/#join='+r.
 function lobby(r){
  settle();
  const members=r.s.players.filter(p=>p.n);
- app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p><h2>'+esc(r.s.title)+'</h2><p>'+members.map(p=>esc(p.n)).join(' · ')+'</p><p class="muted">'+tr('Pošli ostatním jednu pozvánku. Jakmile se připojí všichni, hra začne sama.','Envía una invitación al grupo. La partida empieza cuando estéis todos.')+'</p><div class="line">'+(navigator.share?btn('invite',tr('Pozvat','Invitar'),'gold'):'')+btn('copyLink',tr('Kopírovat odkaz','Copiar enlace'),navigator.share?'soft':'gold')+'</div><input id="roomLink" aria-label="'+tr('Pozvánka','Invitación')+'" readonly><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';
+ const pin=r.pin?'<div class="roomPin">PIN '+pinText(r.pin)+'</div>':'';
+ if(!r.invite){
+  app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p>'+pin+'<p>'+members.map(p=>esc(p.n)).join(' · ')+'</p><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';showConnection(r);return
+ }
+ app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p><h2>'+esc(r.s.title)+'</h2><p>'+members.map(p=>esc(p.n)).join(' · ')+'</p>'+pin+'<p class="muted">'+tr('Sdílej PIN nebo odkaz. Až se všichni připojí, hra začne sama.','Comparte el PIN o el enlace. La partida empieza cuando estéis todos.')+'</p><div class="line">'+(navigator.share?btn('invite',tr('Pozvat','Invitar'),'gold'):'')+btn('copyLink',tr('Kopírovat odkaz','Copiar enlace'),navigator.share?'soft':'gold')+'</div><input id="roomLink" aria-label="'+tr('Pozvánka','Invitación')+'" readonly><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';
  $('#roomLink').value=invitation(r);$('#roomLink').onclick=e=>e.target.select();showConnection(r)
 }
 function showConnection(r){
@@ -816,21 +872,35 @@ async function enter(op,options){
  if(!options.name){detail.textContent=tr('Napiš svoji přezdívku.','Escribe tu apodo.');return}
  submit.disabled=true;detail.textContent=tr('Připojuji…','Conectando…');
  try{
+  const byPin=op==='pinJoin';
+  if(byPin){
+   const found=await requestTurn('locate',null,token32(),{pin:options.pin});
+   if(!form.isConnected)return;
+   options.id=found.id;
+   const known=db.games.find(g=>g.s.id===found.id);
+   if(known)return openGame(known)
+  }
   const id=options.id||(form.dataset.id??=token32()),invite=options.invite||(form.dataset.invite??=token32());
   const slot='kmr-seat-'+id;
   let key;
   try{key=localStorage.getItem(slot)||token32();localStorage.setItem(slot,key)}catch{throw Error('storage')}
-  const data=await requestTurn(op,id,key,{...options,invite});
-  const r={...data,key,invite};
+  const data=await requestTurn(op,id,key,byPin?options:{...options,invite});
+  const r={...data,key,invite:byPin?null:invite};
   db.games=db.games.filter(g=>g.s.id!==id);db.games.unshift(r);save();clearInvite();
   if(form.isConnected)openGame(r,true);else if(!rec&&!modal.open)menu()
  }catch(e){detail.textContent=netError(e);submit.disabled=false}
 }
 function receive(r,data){
  if(!db.games.includes(r)||!data.s||data.rev<=r.rev)return;
+ if(r.s.end&&data.s.end&&(r.round||1)===(data.round||1)){
+  Object.assign(r,data);save();
+  if(rec===r){s=r.s;showVotes()}
+  return
+ }
+ const restarted=r.s.end&&!data.s.end;
  // Compare physical IDs, including duplicate faces and reordered racks.
  const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
- const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
+ const drawn=!restarted&&r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
   ?next.find(x=>!hand.includes(x)):undefined;
  const wasWaiting=waiting(r);
  const turn=turnEffects(r.s,data.s);
@@ -850,7 +920,7 @@ function receive(r,data){
  }
 }
 async function refreshRoom(r){
- if(!network(r)||r.s.end||sending.has(r)||syncing.has(r))return;
+ if(!network(r)||sending.has(r)||syncing.has(r))return;
  syncing.add(r);
  try{
   const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev});
@@ -862,8 +932,8 @@ async function refreshRoom(r){
 function pollRooms(force=false){
  if(document.hidden||!force&&Date.now()<nextPoll)return;
  nextPoll=Date.now()+(rec?4000:15000);
- if(rec){if(network(rec)&&(force||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
- else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end).forEach(refreshRoom)
+ if(rec){if(network(rec)&&(force||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
+ else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end||r.votes?.[r.seat]===true).forEach(refreshRoom)
 }
 async function sendTurn(draw){
  const r=rec;
@@ -887,9 +957,41 @@ function startNetwork(){
  if(!parseInvite(location.hash))pollRooms(true)
 }
 
+function showVotes(){
+ const box=$('#voteBox');
+ if(!box||!s.end)return;
+ const votes=rec.votes||[];
+ function buttons(i){
+  const flags=val=>'aria-pressed="'+(votes[i]===val)+'"'+(sending.has(rec)?' disabled':'');
+  return '<div class="voteBtns">'+btn('yes:'+i,tr('Ano','Sí'),'yes',flags(true))+btn('no:'+i,tr('Ne','No'),'no',flags(false))+'</div>'
+ }
+ box.innerHTML=votesView(s.players,votes,tr,esc)+(network(rec)?buttons(rec.seat):
+  s.players.map((p,i)=>'<div class="localVote"><span>'+esc(p.n)+'</span>'+buttons(i)+'</div>').join(''))+
+  '<small>'+tr('Nová hra začne, až všichni řeknou ano.','La partida empieza cuando todos digan que sí.')+'</small>'
+}
+async function voteAgain(yes,i){
+ const r=rec;
+ if(!s.end||sending.has(r))return;
+ if(s.mode==='local'){
+  if(!r.votes)r.votes=Array(s.players.length).fill(null);
+  r.votes[i]=yes;
+  if(r.votes.every(v=>v===true)){
+   r.votes=[];startGame(deal(s.players.map(p=>p.n),'local',s.title))
+  }else{save();showVotes()}
+  return
+ }
+ if(!network(r)||i!==r.seat)return;
+ sending.add(r);showVotes();
+ try{
+  const data=await requestTurn('vote',r.s.id,r.key,{round:r.round||1,yes});
+  sending.delete(r);offline.delete(r);receive(r,data)
+ }catch(e){if(rec===r)toast(netError(e))}
+ finally{sending.delete(r);if(rec===r&&r.s.end)showVotes()}
+}
+
 const $=q=>document.querySelector(q),app=$('#app'),modal=$('#modal'),notice=$('#notice');
 let db={lang:navigator.language.startsWith('es')?'es':'cs',games:[],sound:true},persist=true;
-try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>r.s?.mode==="net"?r.key&&r.invite&&r.s.players?.[r.seat]:valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
+try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>r.s?.mode==="net"?r.key&&r.s.players?.[r.seat]:valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
 const tr=(a,b)=>db.lang==='es'?b:a, esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rec=null,s=null,d=null,sel=[],historySteps=[],zoom=false,timeout,botTimer,drag=null,soundCtx;
 const icons={plus:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19L19 5',more:'M4 12h.2M12 12h.2M20 12h.2',menu:'M3 6h18M3 12h18M3 18h18',undo:'M9 5l-6 6 6 6M4 11h10q7 0 7 8',expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',shrink:'M9 4v5H4M15 4v5h5M15 20v-5h5M4 15h5v5',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6',hint:'M9 17h6M10 21h4M9 14C0 5 10 0 15 4q6 4 0 10',reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',join:'M10 5h10v14H10M3 12h11M10 8l4 4-4 4',split:'M12 3v18M3 8h5v8H3ZM16 8h5v8h-5Z'};
@@ -914,7 +1016,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.8.4</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.9.0</span>'
 }
 function menu(){
  settle();
@@ -935,7 +1037,7 @@ function setup(){
  function toggle(){
   let mode=$('#mode').value,bot=mode==='bot';
   $('#countLabel').hidden=bot;
-  $('#detail').textContent=mode==='net'?tr('Pošli jeden odkaz celé partě. Tahy se pak přenášejí samy.','Comparte un enlace con el grupo. Los turnos se envían automáticamente.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
+  $('#detail').textContent=mode==='net'?tr('Sdílej PIN nebo odkaz s celou partou. Tahy se pak přenášejí samy.','Comparte un PIN o enlace con el grupo. Los turnos se envían automáticamente.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
   seq(4).forEach(i=>$('#p'+i).parentElement.hidden=i>=(bot||mode==='net'?1:Number($('#count').value)));
   $('#p0').parentElement.firstChild.textContent=mode==='net'?tr('Tvoje přezdívka','Tu apodo'):player(0);
   $('#setup button').textContent=mode==='net'?tr('Vytvořit pozvánku','Crear invitación'):tr('Rozdat','Repartir')
@@ -954,7 +1056,7 @@ function startGame(g,seat=0){
 function openGame(r,fresh=false,turn=null){
  const dealing=fresh&&!r.s.t&&(!network(r)||r.ready)&&!r.s.end&&(!r.d||rec!==r);
  closeBox();rec=r;s=r.s;zoom=false;historySteps=[];sel=[];d=r.d||draft(s);
- if(network(r)&&!s.end){
+ if(network(r)){
   if(!fresh)refreshRoom(r);
   if(!r.ready)return lobby(r);
  }
@@ -984,7 +1086,9 @@ function openGame(r,fresh=false,turn=null){
  if(s.mode==='bot'&&s.t%2)botPlay()
 }
 function join(){
- dialog(tr('Připojit se','Unirme'),'<p>'+tr('Vlož odkaz z pozvánky nebo starý kód KMR1.','Pega el enlace de invitación o el código KMR1 anterior.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="https://…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Pokračovat','Continuar'),'primary')))
+ dialog(tr('Připojit se','Unirme'),'<form id="pinForm"><label>PIN<input id="pinCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label><label>'+tr('Tvoje přezdívka','Tu apodo')+'<input id="pinName" maxlength="16" required autocomplete="nickname"></label><p class="red" id="detail"></p>'+finishBtns('<button class="primary">'+tr('Připojit se','Unirme')+'</button>')+'</form><details id="byLink"><summary>'+tr('Mám odkaz nebo kód KMR1','Tengo un enlace o código KMR1')+'</summary><p>'+tr('Vlož odkaz z pozvánky nebo starý kód KMR1.','Pega el enlace de invitación o el código KMR1 anterior.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="https://…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Pokračovat','Continuar'),'primary'))+'</details>');
+ $('#pinCode').onpaste=e=>{const digits=e.clipboardData.getData('text').replace(/\s/g,'');if(/^[0-9]{6}$/.test(digits)){e.preventDefault();e.target.value=digits}};
+ $('#pinForm').onsubmit=e=>{e.preventDefault();enter('pinJoin',{pin:$('#pinCode').value,name:$('#pinName').value.trim()})}
 }
 function readTurn(){
  if(parseInvite($('#code').value))return;
@@ -1026,7 +1130,10 @@ function result(){
   '<div class="salute">'+(tie?'':crown)+'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1></div>'+
   '<div class="standings"><small>'+tr('Body v ruce','Puntos en la mano')+'</small>'+
   rank.map(p=>'<div class="score line spread '+(winners.includes(p)?'leader':'')+'"><b>'+esc(p.n)+'</b><strong>'+points(p.h)+'</strong></div>').join('')+
-  '<div class="line replay">'+reviewButton()+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
+  (network(rec)||s.mode==='local'?'<div id="voteBox"></div>':'')+
+  '<div class="line replay">'+reviewButton()+(network(rec)||s.mode==='local'?'':btn('again',tr('Odveta','Revancha'),'gold'))+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>';
+ showVotes();
+ if(win)tipCelebration(tr)
 }
 
 const msg=k=>({
@@ -1475,6 +1582,7 @@ function act(a){
   case 'delete':if(network(db.games[id]))localStorage.removeItem('kmr-seat-'+db.games[id].s.id);db.games.splice(Number(id),1);save();menu();break;
   case 'reveal':render(false,s.last?.length?{replay:true,turn:{seat:(s.t-1)%s.players.length,ids:s.last}}:{});break;
   case 'share':share();break;
+  case 'yes':case 'no':voteAgain(key==='yes',Number(id));break;
   case 'again':if(network(rec)){let count=s.players.length,name=s.players[rec.seat].n;setup();$('#count').value=count;$('#p0').value=name;$('#title').value=s.title;break}startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
   case 'hint':hint();break;
   case 'drop':move(sel,'new');break;

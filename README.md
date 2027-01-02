@@ -1,10 +1,12 @@
 # kupmirum
 
-## Verze 0.8.4
+## Verze 0.9.0
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
 ## Hraní
+- V čekárně na TV i mobilu je šestimístný PIN. V nabídce Připojit se zadej PIN a jméno. PIN se po 30 minutách čekání mění a platí jen pro volná místa.
+- Při jednom vítězi se ukáže Špička! Všichni hráči mohou po dohrání hlasovat o odvetě. Při jednomyslném souhlasu zůstávají online místa i TV připojené.
 - „Cos udělal?“ přehraje na mobilu tahy soupeřů od tvého posledního tahu. TV ukáže až jedno celé kolo. Šipky zastaví automatické přehrávání. Ližba ukáže jen jazyk. Tyrkysový rámeček označuje kameny přidané ze stojánku. Po výpadku bez předchozího stavu se zobrazí jen výsledné řady s přidanými kameny.
 - Po 19 sekundách klidu se na tahu může zavrtět jeden viditelný kámen z platného návrhu. Při rozpracovaném tahu je nápověda pozastavená.
 - Na televizi otevři https://rascalvista.github.io/kupmirum/tv/ a vyber 2–4 hráče. Všichni načtou stejný QR kód. TV ukazuje jen potvrzené tahy a jména hráčů.

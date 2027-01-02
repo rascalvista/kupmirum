@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q),app=$('#app'),modal=$('#modal'),notice=$('#notice');
 let db={lang:navigator.language.startsWith('es')?'es':'cs',games:[],sound:true},persist=true;
-try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>r.s?.mode==="net"?r.key&&r.invite&&r.s.players?.[r.seat]:valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
+try{let data=JSON.parse(localStorage.getItem('kmr-01'));if(data&&Array.isArray(data.games)){db=data;db.games=db.games.filter(r=>r.s?.mode==="net"?r.key&&r.s.players?.[r.seat]:valid(r.s)).map(r=>{if(r.d&&r.d.post!==r.s.post)delete r.d;migrate(r.s);if(r.d)r.d.post=null;return r})}}catch{persist=false}
 const tr=(a,b)=>db.lang==='es'?b:a, esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rec=null,s=null,d=null,sel=[],historySteps=[],zoom=false,timeout,botTimer,drag=null,soundCtx;
 const icons={plus:'M12 4v16M4 12h16',close:'M5 5l14 14M5 19L19 5',more:'M4 12h.2M12 12h.2M20 12h.2',menu:'M3 6h18M3 12h18M3 18h18',undo:'M9 5l-6 6 6 6M4 11h10q7 0 7 8',expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',shrink:'M9 4v5H4M15 4v5h5M15 20v-5h5M4 15h5v5',on:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',off:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6',hint:'M9 17h6M10 21h4M9 14C0 5 10 0 15 4q6 4 0 10',reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',join:'M10 5h10v14H10M3 12h11M10 8l4 4-4 4',split:'M12 3v18M3 8h5v8H3ZM16 8h5v8h-5Z'};
@@ -46,7 +46,7 @@ function setup(){
  function toggle(){
   let mode=$('#mode').value,bot=mode==='bot';
   $('#countLabel').hidden=bot;
-  $('#detail').textContent=mode==='net'?tr('Pošli jeden odkaz celé partě. Tahy se pak přenášejí samy.','Comparte un enlace con el grupo. Los turnos se envían automáticamente.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
+  $('#detail').textContent=mode==='net'?tr('Sdílej PIN nebo odkaz s celou partou. Tahy se pak přenášejí samy.','Comparte un PIN o enlace con el grupo. Los turnos se envían automáticamente.'):bot?tr('Začínáš ty.','Empiezas tú.'):tr('Po každém tahu si předejte zařízení.','Pasad el dispositivo al acabar el turno.');
   seq(4).forEach(i=>$('#p'+i).parentElement.hidden=i>=(bot||mode==='net'?1:Number($('#count').value)));
   $('#p0').parentElement.firstChild.textContent=mode==='net'?tr('Tvoje přezdívka','Tu apodo'):player(0);
   $('#setup button').textContent=mode==='net'?tr('Vytvořit pozvánku','Crear invitación'):tr('Rozdat','Repartir')
@@ -65,7 +65,7 @@ function startGame(g,seat=0){
 function openGame(r,fresh=false,turn=null){
  const dealing=fresh&&!r.s.t&&(!network(r)||r.ready)&&!r.s.end&&(!r.d||rec!==r);
  closeBox();rec=r;s=r.s;zoom=false;historySteps=[];sel=[];d=r.d||draft(s);
- if(network(r)&&!s.end){
+ if(network(r)){
   if(!fresh)refreshRoom(r);
   if(!r.ready)return lobby(r);
  }
@@ -95,7 +95,9 @@ function openGame(r,fresh=false,turn=null){
  if(s.mode==='bot'&&s.t%2)botPlay()
 }
 function join(){
- dialog(tr('Připojit se','Unirme'),'<p>'+tr('Vlož odkaz z pozvánky nebo starý kód KMR1.','Pega el enlace de invitación o el código KMR1 anterior.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="https://…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Pokračovat','Continuar'),'primary')))
+ dialog(tr('Připojit se','Unirme'),'<form id="pinForm"><label>PIN<input id="pinCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label><label>'+tr('Tvoje přezdívka','Tu apodo')+'<input id="pinName" maxlength="16" required autocomplete="nickname"></label><p class="red" id="detail"></p>'+finishBtns('<button class="primary">'+tr('Připojit se','Unirme')+'</button>')+'</form><details id="byLink"><summary>'+tr('Mám odkaz nebo kód KMR1','Tengo un enlace o código KMR1')+'</summary><p>'+tr('Vlož odkaz z pozvánky nebo starý kód KMR1.','Pega el enlace de invitación o el código KMR1 anterior.')+'</p><textarea id="code" aria-label="KMR1" spellcheck="false" placeholder="https://…"></textarea><p class="red" id="bad"></p>'+finishBtns(btn('read',tr('Pokračovat','Continuar'),'primary'))+'</details>');
+ $('#pinCode').onpaste=e=>{const digits=e.clipboardData.getData('text').replace(/\s/g,'');if(/^[0-9]{6}$/.test(digits)){e.preventDefault();e.target.value=digits}};
+ $('#pinForm').onsubmit=e=>{e.preventDefault();enter('pinJoin',{pin:$('#pinCode').value,name:$('#pinName').value.trim()})}
 }
 function readTurn(){
  if(parseInvite($('#code').value))return;
@@ -137,7 +139,10 @@ function result(){
   '<div class="salute">'+(tie?'':crown)+'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1></div>'+
   '<div class="standings"><small>'+tr('Body v ruce','Puntos en la mano')+'</small>'+
   rank.map(p=>'<div class="score line spread '+(winners.includes(p)?'leader':'')+'"><b>'+esc(p.n)+'</b><strong>'+points(p.h)+'</strong></div>').join('')+
-  '<div class="line replay">'+reviewButton()+btn('again',network(rec)?tr('Nová hra','Nueva partida'):tr('Odveta','Revancha'),'gold')+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>'
+  (network(rec)||s.mode==='local'?'<div id="voteBox"></div>':'')+
+  '<div class="line replay">'+reviewButton()+(network(rec)||s.mode==='local'?'':btn('again',tr('Odveta','Revancha'),'gold'))+(s.mode==='mail'?btn('share',tr('Výsledek','Resultado'),'soft'):'')+btn('home',tr('Menu','Menú'))+'</div></div></div></section>';
+ showVotes();
+ if(win)tipCelebration(tr)
 }
 
 const msg=k=>({
@@ -586,6 +591,7 @@ function act(a){
   case 'delete':if(network(db.games[id]))localStorage.removeItem('kmr-seat-'+db.games[id].s.id);db.games.splice(Number(id),1);save();menu();break;
   case 'reveal':render(false,s.last?.length?{replay:true,turn:{seat:(s.t-1)%s.players.length,ids:s.last}}:{});break;
   case 'share':share();break;
+  case 'yes':case 'no':voteAgain(key==='yes',Number(id));break;
   case 'again':if(network(rec)){let count=s.players.length,name=s.players[rec.seat].n;setup();$('#count').value=count;$('#p0').value=name;$('#title').value=s.title;break}startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
   case 'hint':hint();break;
   case 'drop':move(sel,'new');break;

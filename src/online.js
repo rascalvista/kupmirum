@@ -7,6 +7,8 @@ const syncing=new Set(),sending=new Set(),offline=new Set();
 let nextPoll=0;
 function netError(e){
  return ({
+  limit:tr('Příliš mnoho pokusů. Zkus to za minutu.','Demasiados intentos. Prueba en un minuto.'),
+  pin:tr('PIN neplatí nebo je stůl plný. Zkontroluj PIN v čekárně.','El PIN no es válido o la mesa está llena. Revisa el PIN en la sala.'),
   name:tr('Zvol jiné jméno.','Elige otro nombre.'),
   full:tr('Partie je plná. Vrať se v původním prohlížeči.','Partida completa. Usa el navegador con el que entraste.'),
   denied:tr('Neplatná pozvánka nebo klíč hráče.','Invitación o clave incorrecta.'),
@@ -29,7 +31,11 @@ function invitation(r){return 'https://rascalvista.github.io/kupmirum/#join='+r.
 function lobby(r){
  settle();
  const members=r.s.players.filter(p=>p.n);
- app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p><h2>'+esc(r.s.title)+'</h2><p>'+members.map(p=>esc(p.n)).join(' · ')+'</p><p class="muted">'+tr('Pošli ostatním jednu pozvánku. Jakmile se připojí všichni, hra začne sama.','Envía una invitación al grupo. La partida empieza cuando estéis todos.')+'</p><div class="line">'+(navigator.share?btn('invite',tr('Pozvat','Invitar'),'gold'):'')+btn('copyLink',tr('Kopírovat odkaz','Copiar enlace'),navigator.share?'soft':'gold')+'</div><input id="roomLink" aria-label="'+tr('Pozvánka','Invitación')+'" readonly><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';
+ const pin=r.pin?'<div class="roomPin">PIN '+pinText(r.pin)+'</div>':'';
+ if(!r.invite){
+  app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p>'+pin+'<p>'+members.map(p=>esc(p.n)).join(' · ')+'</p><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';showConnection(r);return
+ }
+ app.innerHTML='<section id="curtain"><div class="room"><p class="eyebrow">'+tr('Čekáme na hráče','Esperando jugadores')+' · '+members.length+' / '+r.s.players.length+'</p><h2>'+esc(r.s.title)+'</h2><p>'+members.map(p=>esc(p.n)).join(' · ')+'</p>'+pin+'<p class="muted">'+tr('Sdílej PIN nebo odkaz. Až se všichni připojí, hra začne sama.','Comparte el PIN o el enlace. La partida empieza cuando estéis todos.')+'</p><div class="line">'+(navigator.share?btn('invite',tr('Pozvat','Invitar'),'gold'):'')+btn('copyLink',tr('Kopírovat odkaz','Copiar enlace'),navigator.share?'soft':'gold')+'</div><input id="roomLink" aria-label="'+tr('Pozvánka','Invitación')+'" readonly><small id="syncState"></small>'+btn('home','Menu')+'</div></section>';
  $('#roomLink').value=invitation(r);$('#roomLink').onclick=e=>e.target.select();showConnection(r)
 }
 function showConnection(r){
@@ -62,21 +68,35 @@ async function enter(op,options){
  if(!options.name){detail.textContent=tr('Napiš svoji přezdívku.','Escribe tu apodo.');return}
  submit.disabled=true;detail.textContent=tr('Připojuji…','Conectando…');
  try{
+  const byPin=op==='pinJoin';
+  if(byPin){
+   const found=await requestTurn('locate',null,token32(),{pin:options.pin});
+   if(!form.isConnected)return;
+   options.id=found.id;
+   const known=db.games.find(g=>g.s.id===found.id);
+   if(known)return openGame(known)
+  }
   const id=options.id||(form.dataset.id??=token32()),invite=options.invite||(form.dataset.invite??=token32());
   const slot='kmr-seat-'+id;
   let key;
   try{key=localStorage.getItem(slot)||token32();localStorage.setItem(slot,key)}catch{throw Error('storage')}
-  const data=await requestTurn(op,id,key,{...options,invite});
-  const r={...data,key,invite};
+  const data=await requestTurn(op,id,key,byPin?options:{...options,invite});
+  const r={...data,key,invite:byPin?null:invite};
   db.games=db.games.filter(g=>g.s.id!==id);db.games.unshift(r);save();clearInvite();
   if(form.isConnected)openGame(r,true);else if(!rec&&!modal.open)menu()
  }catch(e){detail.textContent=netError(e);submit.disabled=false}
 }
 function receive(r,data){
  if(!db.games.includes(r)||!data.s||data.rev<=r.rev)return;
+ if(r.s.end&&data.s.end&&(r.round||1)===(data.round||1)){
+  Object.assign(r,data);save();
+  if(rec===r){s=r.s;showVotes()}
+  return
+ }
+ const restarted=r.s.end&&!data.s.end;
  // Compare physical IDs, including duplicate faces and reordered racks.
  const hand=r.s.players[r.seat]?.h, next=data.s.players[r.seat]?.h;
- const drawn=r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
+ const drawn=!restarted&&r.ready&&!waiting(r)&&hand&&next?.length===hand.length+1
   ?next.find(x=>!hand.includes(x)):undefined;
  const wasWaiting=waiting(r);
  const turn=turnEffects(r.s,data.s);
@@ -96,7 +116,7 @@ function receive(r,data){
  }
 }
 async function refreshRoom(r){
- if(!network(r)||r.s.end||sending.has(r)||syncing.has(r))return;
+ if(!network(r)||sending.has(r)||syncing.has(r))return;
  syncing.add(r);
  try{
   const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev});
@@ -108,8 +128,8 @@ async function refreshRoom(r){
 function pollRooms(force=false){
  if(document.hidden||!force&&Date.now()<nextPoll)return;
  nextPoll=Date.now()+(rec?4000:15000);
- if(rec){if(network(rec)&&(force||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
- else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end).forEach(refreshRoom)
+ if(rec){if(network(rec)&&(force||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
+ else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end||r.votes?.[r.seat]===true).forEach(refreshRoom)
 }
 async function sendTurn(draw){
  const r=rec;
@@ -131,4 +151,36 @@ function startNetwork(){
  window.addEventListener('pageshow',()=>pollRooms(true));
  setInterval(pollRooms,1000);
  if(!parseInvite(location.hash))pollRooms(true)
+}
+
+function showVotes(){
+ const box=$('#voteBox');
+ if(!box||!s.end)return;
+ const votes=rec.votes||[];
+ function buttons(i){
+  const flags=val=>'aria-pressed="'+(votes[i]===val)+'"'+(sending.has(rec)?' disabled':'');
+  return '<div class="voteBtns">'+btn('yes:'+i,tr('Ano','Sí'),'yes',flags(true))+btn('no:'+i,tr('Ne','No'),'no',flags(false))+'</div>'
+ }
+ box.innerHTML=votesView(s.players,votes,tr,esc)+(network(rec)?buttons(rec.seat):
+  s.players.map((p,i)=>'<div class="localVote"><span>'+esc(p.n)+'</span>'+buttons(i)+'</div>').join(''))+
+  '<small>'+tr('Nová hra začne, až všichni řeknou ano.','La partida empieza cuando todos digan que sí.')+'</small>'
+}
+async function voteAgain(yes,i){
+ const r=rec;
+ if(!s.end||sending.has(r))return;
+ if(s.mode==='local'){
+  if(!r.votes)r.votes=Array(s.players.length).fill(null);
+  r.votes[i]=yes;
+  if(r.votes.every(v=>v===true)){
+   r.votes=[];startGame(deal(s.players.map(p=>p.n),'local',s.title))
+  }else{save();showVotes()}
+  return
+ }
+ if(!network(r)||i!==r.seat)return;
+ sending.add(r);showVotes();
+ try{
+  const data=await requestTurn('vote',r.s.id,r.key,{round:r.round||1,yes});
+  sending.delete(r);offline.delete(r);receive(r,data)
+ }catch(e){if(rec===r)toast(netError(e))}
+ finally{sending.delete(r);if(rec===r&&r.s.end)showVotes()}
 }
