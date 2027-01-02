@@ -38,3 +38,39 @@ function toggleAudio(){
  if(db.sound){enableAudio();tileClick()}
  else if(voiceBus)voiceBus.gain.value=0
 }
+
+// Short non-musical foley, routed through the game's mute control.
+function reactionSound(k){
+ if(!db.sound||!voiceBus||!soundCtx||soundCtx.state!=='running')return;
+ const ctx=soundCtx;
+ function fx(delay,duration,from,to,type='sine',volume=.1){
+  const at=ctx.currentTime+delay,end=at+duration,amp=ctx.createGain();
+  let src;
+  if(type==='noise'){
+   src=ctx.createBufferSource();
+   const buffer=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate),samples=buffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   src.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';
+   filter.frequency.setValueAtTime(from,at);filter.frequency.exponentialRampToValueAtTime(to,end);
+   src.connect(filter).connect(amp)
+  }else{
+   src=ctx.createOscillator();src.type=type;
+   src.frequency.setValueAtTime(from,at);src.frequency.exponentialRampToValueAtTime(to,end);src.connect(amp)
+  }
+  amp.gain.setValueAtTime(.0001,at);amp.gain.linearRampToValueAtTime(volume,at+.013);
+  amp.gain.exponentialRampToValueAtTime(.0001,end);amp.connect(voiceBus);src.start(at);src.stop(end)
+ }
+ switch(k){
+  case 'web':fx(.04,.54,750,5400,'noise',.32);fx(.54,.42,660,125);break;
+  case 'poke':for(const t of [.45,1.1,1.74]){playCue('knock',t);fx(t,.18,380,78)}break;
+  case 'tomato':fx(.43,.64,1200,120,'noise',.45);fx(.44,.35,300,42);playCue('lick',.46,.72,.7);break;
+  case 'clock':for(let i=0;i<7;i++)fx(.32+i*.16,.18,1420,1390,'triangle',.064);break;
+  case 'sleep':fx(.25,1.5,160,79,'triangle');fx(.22,1.7,480,240,'noise',.21);break;
+  case 'eyes':fx(.56,.14,220,590);fx(1.19,.14,560,170);break;
+  case 'clap':for(const t of [.36,1.01,1.66]){fx(t,.24,1750,700,'noise',.48);playCue('tap',t,.6)}break;
+  case 'kiss':playCue('lick',.16,.52,1.4);fx(.43,.21,410,1030);break;
+  case 'lick':playCue('lick',.15,1,.65);playCue('lick',.81,.8,.9);break;
+  case 'gas':for(let i=0;i<11;i++)fx(.26+i*.065,.123,98-i*4,40,'sawtooth',.09);break;
+  case 'rum':fx(.66,1.02,1912,1905,'sine',.075);fx(.66,.62,3450,3446,'sine',.035);playCue('lick',1.14,.65,.6)
+ }
+}

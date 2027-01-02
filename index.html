@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.9.3</title>
+<title>kupmirum · 0.9.4</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -381,6 +381,13 @@ dialog:has(.trace) header{margin-bottom:5px}
 .localVote{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .localVote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #voteBox small{display:block;color:var(--grey);margin-top:7px}
+button.player{min-height:32px;font-weight:inherit}
+button.player b{text-decoration:underline dotted #8af5d695;text-underline-offset:.2em}
+button.player:hover{color:#8af5d6}
+@media(prefers-reduced-motion:no-preference){
+ body:has(.rx-poke):not(.carrying) #rack .well{animation:rxTick .18s .45s,rxTick .18s 1.1s,rxTick .18s 1.74s}
+ @keyframes rxTick{50%{transform:translateY(-13%)}}
+}
 .trace{text-align:center;color:#fff4da;line-height:1.25}
 .traceTitle{font-weight:bold;font-size:1.15em;overflow-wrap:anywhere}
 .traceOld,.traceNew{padding:.75em 0}
@@ -486,6 +493,63 @@ svg.jester{overflow:visible;pointer-events:none}
  animation:goldSweep .51s var(--sweep) ease-in-out both}
  @keyframes goldSweep{from{background-position:100% 0}to{background-position:0 0}}
 }
+.rxGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rxGrid button{flex-direction:column;background:#25262a;border:1px solid #ffffff14;border-radius:12px;padding:8px 2px;font-size:14px;gap:3px}
+.rxGrid button:hover,.rxGrid button:focus-visible{background:#28443e;color:#8af5d6}
+.rxGrid button:first-child{background:radial-gradient(ellipse at top,#573865,#282336);border-color:#b58af6}
+.rxGrid button svg{width:clamp(34px,6.6vh,60px);height:auto}
+.rxGrid button:first-child svg{width:clamp(34px,6.6vh,60px)}
+.rxGrid button:last-child{grid-column:span 2}
+dialog:has(.rxGrid){padding:15px;width:min(440px,96vw)}
+dialog:has(.rxGrid) header{margin-bottom:10px}
+dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
+@media(orientation:landscape) and (max-height:540px){
+ dialog:has(.rxGrid){width:min(720px,96vw);padding:10px}
+ .rxGrid{grid-template-columns:repeat(6,1fr)}
+ .rxGrid button{font-size:13px}
+}
+.rxStage,.rxStage *{pointer-events:none!important;user-select:none}
+.rxStage{position:fixed;inset:0;overflow:hidden;z-index:85;animation:rxFade 2.55s both;isolation:isolate}
+.rxCaption{position:absolute;top:13%;left:50%;transform:translateX(-50%);background:#121219ee;color:#fff4da;border:1px solid #ffffff52;box-shadow:0 6px 24px #0005;border-radius:2em;padding:.5em 1em;text-align:center;max-width:90vw;width:max-content;overflow-wrap:anywhere;font:bold clamp(14px,3vmin,32px)/1.2 Arial,sans-serif}
+.rxActor{position:absolute;left:50%;top:50%;width:48vmin;aspect-ratio:1;margin:-24vmin;animation:rxBounce 2.4s both;filter:drop-shadow(0 1vmin 1.6vmin #0007)}
+.rxActor svg{width:100%;height:auto;overflow:visible}
+@keyframes rxFade{0%,100%{opacity:0}6%,80%{opacity:1}}
+@keyframes rxBounce{0%{transform:scale(.04)}22%,66%{transform:scale(1.13) rotate(-8deg)}34%,85%{transform:scale(.95) rotate(5deg)}100%{transform:scale(.01)}}
+.rxWeb{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #161526);animation:rxSpread 2.45s both}
+@keyframes rxSpread{0%{transform:scale(.02) rotate(-20deg)}23%{transform:scale(1.09)}34%,85%{transform:none}100%{transform:translateY(100%) rotate(9deg)}}
+.rx-web .rxActor{width:23vmin;margin:-11.5vmin;animation:rxSpider 2.5s both}
+.rxThread{position:absolute;left:50%;height:55%;width:2px;background:white;animation:rxSpider 2.5s both}
+@keyframes rxSpider{0%,12%{transform:translateY(-70vh)}36%{transform:translateY(12vh)}48%,71%{transform:translateY(-2vh)}60%,81%{transform:translateY(4vh)}100%{transform:translateY(-75vh)}}
+.rx-eyes .rxActor{top:auto;bottom:-4vmin;margin-bottom:0;animation:rxPeek 2.5s both}
+@keyframes rxPeek{0%,100%{transform:translateY(100%)}24%,80%{transform:translateY(-20%)}}
+.rxActor .rxPupil{animation:rxLook 2.4s both}
+@keyframes rxLook{25%,40%{transform:translateX(-15px)}52%,70%{transform:translateX(15px)}}
+.rx-poke .rxActor{width:67vw;margin:-33.5vw;left:17%;animation:rxPoke 2.2s both}
+@keyframes rxPoke{0%,100%{transform:translateX(-90%)}21%,50%,79%{transform:translateX(3%) scaleY(1.08)}34%,63%{transform:translateX(-20%)}}
+.rx-clock .rxArt{animation:rxRing .09s infinite alternate}
+@keyframes rxRing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.rxActor .rxHand{animation:rxSpin .6s linear infinite}
+@keyframes rxSpin{to{transform:rotate(360deg)}}
+.rx-lick .rxActor{width:65vmin;margin:-32.5vmin;animation:rxSlurp 2.45s both;transform-origin:50% 80%}
+@keyframes rxSlurp{0%,100%{transform:translateY(95vh)}35%{transform:translateY(-16vh) scaleY(2.4) rotate(-6deg)}60%{transform:translateY(-12vh) scaleY(2.6) rotate(7deg)}}
+.rxStage i{position:absolute;display:block;font:bold 9vmin Arial;color:#bc96ff;opacity:0;animation:rxFloat 1.5s both}
+.rx-kiss i{color:#ff3464}
+@keyframes rxFloat{0%{opacity:0;transform:scale(.2)}23%{opacity:.9}100%{opacity:0;transform:translateY(-22vh) rotate(24deg) scale(1.35)}}
+.rx-gas i{width:35vmin;height:35vmin;margin:-17vmin;border-radius:50%;background:radial-gradient(#9eda44dc,#97c43600 70%)}
+.rx-tomato .rxActor{animation:rxSplat 2.45s both}
+@keyframes rxSplat{0%{transform:scale(.01) rotate(-180deg)}19%{transform:scale(1.4)}25%{transform:scale(1.55,.8)}100%{transform:translateY(57vh) scale(.86,1.6)}}
+.rx-tomato i,.rx-rum i{width:8vmin;height:12vmin;border-radius:62% 40% 55% 40%;background:#ff4036;animation:rxDrip 1.8s both}
+.rx-rum i{background:#ffa124c9;width:4vmin;height:7vmin}
+@keyframes rxDrip{0%{opacity:0;transform:scale(0)}12%{opacity:1;transform:scale(1.4)}70%{opacity:1}100%{opacity:0;transform:translateY(35vh) scale(.6,2.1)}}
+.rx-clap .rxLeft,.rx-clap .rxRight{animation:rxClap .65s 3 both}
+.rx-clap .rxRight{animation-name:rxOther}
+@keyframes rxClap{0%,100%{transform:translateX(-65px)}55%{transform:translateX(19px)}}
+@keyframes rxOther{0%,100%{transform:translateX(65px)}55%{transform:translateX(-19px)}}
+.rx-rum .rxLeft{animation:rxToastL 2.2s both}
+.rx-rum .rxRight{animation:rxToastR 2.2s both}
+@keyframes rxToastL{0%,100%{transform:translateX(-240px)}30%{transform:translateX(2px)}45%,71%{transform:translateX(-25px)}}
+@keyframes rxToastR{0%{transform:translateX(240px)}30%{transform:translateX(-2px)}46%{transform:translateX(35px) rotate(20deg)}80%,100%{transform:translate(96px,115px) rotate(142deg)}}
+@media(prefers-reduced-motion:reduce){.rxStage,.rxStage *{animation:none!important}.rxStage i{display:none}.rxStage .rxActor{width:27vmin;margin:-13.5vmin;top:50%;left:50%}}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'use strict';
@@ -725,6 +789,123 @@ function toggleAudio(){
  db.sound=!db.sound;save();
  if(db.sound){enableAudio();tileClick()}
  else if(voiceBus)voiceBus.gain.value=0
+}
+
+// Short non-musical foley, routed through the game's mute control.
+function reactionSound(k){
+ if(!db.sound||!voiceBus||!soundCtx||soundCtx.state!=='running')return;
+ const ctx=soundCtx;
+ function fx(delay,duration,from,to,type='sine',volume=.1){
+  const at=ctx.currentTime+delay,end=at+duration,amp=ctx.createGain();
+  let src;
+  if(type==='noise'){
+   src=ctx.createBufferSource();
+   const buffer=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate),samples=buffer.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+   src.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';
+   filter.frequency.setValueAtTime(from,at);filter.frequency.exponentialRampToValueAtTime(to,end);
+   src.connect(filter).connect(amp)
+  }else{
+   src=ctx.createOscillator();src.type=type;
+   src.frequency.setValueAtTime(from,at);src.frequency.exponentialRampToValueAtTime(to,end);src.connect(amp)
+  }
+  amp.gain.setValueAtTime(.0001,at);amp.gain.linearRampToValueAtTime(volume,at+.013);
+  amp.gain.exponentialRampToValueAtTime(.0001,end);amp.connect(voiceBus);src.start(at);src.stop(end)
+ }
+ switch(k){
+  case 'web':fx(.04,.54,750,5400,'noise',.32);fx(.54,.42,660,125);break;
+  case 'poke':for(const t of [.45,1.1,1.74]){playCue('knock',t);fx(t,.18,380,78)}break;
+  case 'tomato':fx(.43,.64,1200,120,'noise',.45);fx(.44,.35,300,42);playCue('lick',.46,.72,.7);break;
+  case 'clock':for(let i=0;i<7;i++)fx(.32+i*.16,.18,1420,1390,'triangle',.064);break;
+  case 'sleep':fx(.25,1.5,160,79,'triangle');fx(.22,1.7,480,240,'noise',.21);break;
+  case 'eyes':fx(.56,.14,220,590);fx(1.19,.14,560,170);break;
+  case 'clap':for(const t of [.36,1.01,1.66]){fx(t,.24,1750,700,'noise',.48);playCue('tap',t,.6)}break;
+  case 'kiss':playCue('lick',.16,.52,1.4);fx(.43,.21,410,1030);break;
+  case 'lick':playCue('lick',.15,1,.65);playCue('lick',.81,.8,.9);break;
+  case 'gas':for(let i=0;i<11;i++)fx(.26+i*.065,.123,98-i*4,40,'sawtooth',.09);break;
+  case 'rum':fx(.66,1.02,1912,1905,'sine',.075);fx(.66,.62,3450,3446,'sine',.035);playCue('lick',1.14,.65,.6)
+ }
+}
+
+// Fixed artwork and labels only. No user-provided HTML or free-form messages.
+var reactionList=[
+ ['web','Pavučina','Telaraña'],['poke','Šťouch','Toque'],['tomato','Rajče','Tomatazo'],
+ ['clock','Dělej!','¡Vamos!'],['sleep','Zívnutí','Bostezo'],['eyes','Kontrola','Vigilancia'],
+ ['clap','Potlesk','Aplausos'],['kiss','Pusa','Beso'],['lick','Olíznutí','Lametón'],
+ ['gas','Prd','Pedo'],['rum','Na zdraví!','¡Salud!']
+];
+function webLines(){
+ var path='',rays=18,points=[];
+ for(var i=0;i<rays;i++){
+  var angle=i*Math.PI*2/rays+.046*Math.sin(7*i);
+  points.push([Math.cos(angle)*80,Math.sin(angle)*80]);
+  path+='M0 0L'+points[i].join(' ')
+ }
+ function pos(p,n){return (n*p[0]).toFixed(2)+' '+(n*p[1]).toFixed(2)}
+ for(var row=1;row<=10;row++){
+  var r=.033*row+.006*row*row;
+  path+='M'+pos(points[0],r);
+  for(var j=0;j<rays;j++){
+   var a=points[j],b=points[(j+1)%rays];
+   path+='Q'+pos([a[0]+b[0],a[1]+b[1]],r*.41)+' '+pos(b,r)
+  }
+ }
+ return '<svg class="rxWeb" viewBox="-50 -50 100 100" preserveAspectRatio="none"><path fill="none" stroke="#f4fbff" stroke-width=".34" d="'+path+'"/></svg>'
+}
+function rxIcon(k){
+ var eye='<ellipse rx="39" ry="54" fill="white"/><g class="rxPupil"><ellipse cy="6" rx="22" ry="31" fill="#171526"/><circle cx="-7" cy="-6" r="7" fill="white"/></g>';
+ var glass='<path d="M-36 -50H36L28 47Q0 55 -28 47Z" fill="#a5eaff" fill-opacity=".29" stroke="#fff" stroke-width="5"/><path d="M-29 -6H29L24 36Q0 42 -24 36Z" fill="#f98a22"/><path d="M-25 -37L-17 26" stroke="#fff" stroke-width="5"/><rect x="-11" y="-17" width="27" height="27" rx="5" transform="rotate(22)" fill="#fff6ca" opacity=".8"/>';
+ var hand='<path fill="#ffc36d" stroke="#743932" stroke-width="4" d="M-36 74Q-56 34 -49 5L-40 -47Q-35 -60 -27 -50L-29 -5L-20 -71Q-13 -83 -5 -72L-8 -7L2 -79Q12 -93 20 -77L13 -3L27 -64Q36 -76 42 -60L31 19Q55 -13 65 -1Q71 5 54 32L29 69Z"/>';
+ var spider='<g fill="none" stroke="#a580fa" stroke-width="7" stroke-linecap="round">';
+ for(var i=0;i<4;i++){var y=i*19-32;spider+='<path d="M-21 '+y+'l-42 '+(y*.74)+' -24 26 M21 '+y+'l42 '+(y*.74)+' 24 26"/>'}
+ spider+='</g><circle r="49" fill="#231a37" stroke="#ac8bff" stroke-width="5"/><g transform="scale(.43)"><g transform="translate(-41 0)">'+eye+'</g><g transform="translate(41 0)">'+eye+'</g></g><path fill="white" d="M-16 29l6 13 3-13M7 29l4 13 5-13"/>';
+ var art={
+  web:spider,
+  poke:'<path fill="#ffbe74" stroke="#743932" stroke-width="5" d="M-113 -46L-43 -60Q-10 -69 12 -46L76 -39C108 -34 104 -2 73 0H19Q31 14 15 23Q24 38 6 46Q8 65 -16 65H-55L-113 44Z"/><path d="M18 0H-16Q-36 6 -19 20L14 23M6 46L-22 40" fill="none" stroke="#bc653b" stroke-width="5"/>',
+  tomato:'<path fill="#ff4036" stroke="#8c1920" stroke-width="5" d="M0 -46C-91 -87 -108 74 -8 78C90 93 111 -75 0 -46Z"/><path fill="#73ce64" d="M0 -55L-41 -76L-24 -54L-69 -38L-21 -37L-22 -8L4 -34L43 -17L26 -43L62 -55L13 -55L28 -87L9 -87Z"/><ellipse cx="-48" cy="-6" rx="10" ry="20" transform="rotate(26)" fill="#ffe1ce"/>',
+  clock:'<path d="M-47 51L-64 77M47 51L64 77M0 -51V-85M-14 -85H14" stroke="#fff" stroke-width="10"/><path fill="#ff604c" d="M-93 -43Q-91 -104 -31 -84ZM93 -43Q91 -104 31 -84Z"/><circle cy="3" r="66" fill="#fff7df" stroke="#ff604c" stroke-width="12"/><path class="rxHand" d="M-30 3H0V-45" stroke="#2c2338" stroke-linecap="round" stroke-width="10" fill="none"/>',
+  sleep:'<circle r="77" fill="#ffbd43"/><path d="M-54 -22q19 19 36 0M18 -22q17 19 36 0" fill="none" stroke="#412348" stroke-width="9"/><ellipse cy="31" rx="20" ry="32" fill="#492341"/><text x="32" y="-49" font-size="54" font-weight="bold" fill="#fff">Z</text>',
+  eyes:'<g transform="translate(-42 0)">'+eye+'</g><g transform="translate(42 0)">'+eye+'</g>',
+  clap:'<g class="rxLeft"><g transform="translate(-31 0) rotate(23)">'+hand+'</g></g><g class="rxRight"><g transform="translate(31 0) scale(-1 1) rotate(23)">'+hand+'</g></g>',
+  kiss:'<path fill="#ff376a" d="M-98 -6Q-27 -80 0 -44Q25 -80 98 -6Q7 131 -98 -6"/><path fill="#6c1231" d="M-85 -4Q-32 -19 0 -9Q37 -18 85 -4Q-3 29 -85 -4"/><path d="M-46 17Q-27 31 5 30" fill="none" stroke="#ffabc1" stroke-width="9" stroke-linecap="round"/>',
+  lick:'<path fill="#f7557a" stroke="#8c284b" stroke-width="6" d="M-68 113L-78 -17C-85 -129 81 -129 78 -17L68 113Z"/><path fill="#ae2457" d="M0 -54Q15 16 0 96Q-10 26 0 -54"/><path fill="none" stroke="#ffbdca" stroke-linecap="round" stroke-width="11" d="M-55 -17Q-55 -51 -30 -59"/>',
+  gas:'<path fill="#9fd544" d="M-60 39C-120 12 -83 -57 -48 -40C-44 -95 46 -94 44 -42C112 -63 100 47 53 38Q21 76 -60 39"/><path d="M-42 2L-15 -4M42 2L15 -4M-16 18Q0 9 16 18" fill="none" stroke="#356336" stroke-width="8"/><circle cx="-72" cy="67" r="12" fill="#c7ed4b"/><circle cx="-89" cy="84" r="6" fill="#9fd544"/>',
+  rum:'<g class="rxLeft"><g transform="translate(-45 0) rotate(12)">'+glass+'</g></g><g class="rxRight"><g transform="translate(45 0) rotate(-12)">'+glass+'</g></g>'
+ };
+ return '<svg aria-hidden="true" class="rxArt" viewBox="-100 -100 200 200">'+art[k]+'</svg>'
+}
+function reactionPlayer(allowed,sound){
+ var seen=[],queue=[],active=null,timer;
+ function run(){
+  if(active||!queue.length)return;
+  var item=queue.shift(),k=item.k;
+  if(!allowed(item.room)||document.hidden){run();return}
+  var stage=document.createElement('div'),bits='';
+  stage.className='rxStage rx-'+k;
+  if(k==='web')bits=webLines()+'<div class="rxThread"></div>';
+  if(k==='tomato'||k==='gas'||k==='rum'||k==='kiss'||k==='sleep'){
+   for(var i=0;i<16;i++){
+    var deg=i*137.5,dist=12+i*2.7;
+    bits+='<i style="left:'+(50+Math.cos(deg)*dist)+'%;top:'+(50+Math.sin(deg)*dist)+'%;animation-delay:'+(k==='rum' ? .92 : k==='tomato' ? .48 : i*.065)+'s">'+(k==='sleep'?'Z':k==='kiss'?'♥':'')+'</i>'
+   }
+  }
+  stage.innerHTML=bits+'<div class="rxActor">'+rxIcon(k)+'</div><div class="rxCaption"></div>';
+  stage.lastElementChild.textContent=item.label;
+  document.body.appendChild(stage);active=stage;
+  if(sound)sound(k);
+  timer=setTimeout(function(){stage.remove();active=null;run()},2600)
+ }
+ function clear(){clearTimeout(timer);if(active)active.remove();active=null;queue=[]}
+ function receive(room,events,players){
+  (events||[]).forEach(function(e){
+   var id=room+':'+e.at+':'+e.from;
+   if(seen.indexOf(id)>=0||!players[e.from]||!players[e.to]||!reactionList.some(function(r){return r[0]===e.effect}))return;
+   seen.push(id);if(seen.length>40)seen.shift();
+   if(allowed(room)&&!document.hidden)queue.push({room:room,k:e.effect,label:players[e.from].n+' → '+players[e.to].n})
+  });
+  run()
+ }
+ return {receive:receive,clear:clear}
 }
 
 // One clock for both jokers. Redrawing the board doesn't restart the wait.
@@ -1022,16 +1203,17 @@ async function refreshRoom(r){
  if(!network(r)||sending.has(r)||syncing.has(r))return;
  syncing.add(r);
  try{
-  const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev});
+  const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev,effects:rec===r&&db.effects!==false});
   offline.delete(r);
-  if(!sending.has(r))receive(r,data)
+  if(!sending.has(r))receive(r,data);
+  if(rec===r&&data.effects&&!r.s.end&&!modal.open)mobileFx.receive(r.s.id,data.effects,r.s.players)
  }catch(e){offline.add(r);if(rec===r&&['missing','denied'].includes(e.message))toast(netError(e))}
  finally{syncing.delete(r);showConnection(r)}
 }
 function pollRooms(force=false){
  if(document.hidden||!force&&Date.now()<nextPoll)return;
- nextPoll=Date.now()+(rec?4000:15000);
- if(rec){if(network(rec)&&(force||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
+ nextPoll=Date.now()+(rec?rec.ready&&!rec.s.end&&db.effects!==false?2000:4000:15000);
+ if(rec){if(network(rec)&&(force||db.effects!==false||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
  else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end||r.votes?.[r.seat]===true).forEach(refreshRoom)
 }
 async function sendTurn(draw){
@@ -1115,10 +1297,10 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.9.3</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.9.4</span>'
 }
 function menu(){
- settle();
+ mobileFx.clear();settle();
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  clearTimeout(botTimer);closeBox();rec=s=d=null;sel=[];historySteps=[];zoom=false;
  document.documentElement.lang=db.lang;
@@ -1215,7 +1397,7 @@ function curtain(){
  app.innerHTML='<section id="curtain"><p class="eyebrow">'+tr('Předej zařízení','Pasa el dispositivo a')+'</p><h1>'+esc(current(s).n)+'</h1>'+btn('reveal',tr('Ukázat moje kameny','Ver mis fichas'),'primary')+btn('home','Menu')+'</section>'
 }
 function result(){
- settle();
+ mobileFx.clear();settle();
  const rank=s.players.slice().sort((a,b)=>points(a.h)-points(b.h));
  const winners=rank.filter(p=>points(p.h)===points(rank[0].h)),tie=winners.length>1;
  const mine=s.mode==='local'||winners.includes(s.players[rec.seat]);
@@ -1373,7 +1555,10 @@ function playerStrip(){
   const own=i===mine,active=p===current(s);
   const count=own?'<strong>'+(active?d.h.length:p.h.length)+'</strong>':'';
   const opened=p.open?'<span class="opened" aria-label="'+tr('Vyloženo','Apertura hecha')+'">✓</span>':'';
-  return '<div class="player '+(active?'active':'')+'">'+opened+'<b>'+esc(p.n)+'</b>'+count+'</div>'
+  const content=opened+'<b>'+esc(p.n)+'</b>'+count,cls='player '+(active?'active':'');
+  if(!own&&!s.end&&s.mode!=='mail'&&db.effects!==false)
+   return '<button class="'+cls+'" data-act="react:'+i+'" aria-label="'+tr('Reakce pro ','Reacción para ')+esc(p.n)+'">'+content+'</button>';
+  return '<div class="'+cls+'">'+content+'</div>'
  }).join('')
 }
 function turnNotice(delay=0){
@@ -1658,7 +1843,7 @@ function magnify(cx,cy){
  zoom=!zoom;render(true);table=$('#table');table.scrollTo(fx*table.scrollWidth-x,fy*table.scrollHeight-y)
 }
 function toolsMenu(){
- dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+'</div>')
+ dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+btn('effects',tr('Reakce · ','Reacciones · ')+(db.effects===false?tr('vypnuté','desactivadas'):tr('zapnuté','activadas')),'soft')+'</div>')
 }
 function reviewLabel(){return tr('Cos udělal?','¿Qué hiciste?')}
 function reviewButton(){
@@ -1677,6 +1862,9 @@ function act(a){
  switch(key){
   case 'cs':case 'es':db.lang=a;save();menu();break;
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
+  case 'effects':db.effects=db.effects===false;save();mobileFx.clear();render(true);toolsMenu();break;
+  case 'react':reactionMenu(Number(id));break;
+  case 'fx':sendReaction(Number(id),a.split(':')[2]);break;
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
   case 'review':showReview();break;
@@ -1858,6 +2046,35 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerup',enableAudio,true);
 document.addEventListener('keydown',enableAudio,true);
 document.addEventListener('click',enableAudio,true);
+const mobileFx=reactionPlayer(room=>db.effects!==false&&s?.id===room&&!s.end&&$('#game')&&!modal.open,reactionSound);
+function reactionMenu(to){
+ if(!s||s.end||to===ownSeat()||db.effects===false)return;
+ dialog(esc(s.players[to].n),'<div class="rxGrid">'+reactionList.map(([k,cz,es])=>
+  btn('fx:'+to+':'+k,rxIcon(k)+tr(cz,es))).join('')+'</div>');
+}
+let reacting=false;
+async function sendReaction(to,effect){
+ const r=rec,from=ownSeat();
+ if(reacting||db.effects===false||!r||s.end||to===from)return;
+ closeBox();
+ if(!network(r)){
+  mobileFx.receive(s.id,[{at:Date.now(),from,to,effect}],s.players);return
+ }
+ const cooldown=ms=>toast(tr('Další reakce za ','Otra reacción en ')+Math.ceil(ms/1000)+' s');
+ if(r.reactAfter>Date.now())return cooldown(r.reactAfter-Date.now());
+ reacting=true;
+ try{
+  const result=await requestTurn('react',s.id,r.key,{round:r.round||1,to,effect});
+  r.reactAfter=Date.now()+(result.cooldown||15000);
+  if(rec!==r||r.s.end)return;
+  if(result.cooldown)return cooldown(result.cooldown);
+  if(result.sent){
+   const item=reactionList.find(x=>x[0]===effect);
+   toast(tr(item[1],item[2])+' → '+r.s.players[to].n)
+  }
+ }catch(e){if(rec===r)toast(netError(e))}
+ finally{reacting=false}
+}
 const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
 menu();
 startNetwork();

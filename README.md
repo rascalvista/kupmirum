@@ -1,10 +1,11 @@
 # kupmirum
 
-## Verze 0.9.3
+## Verze 0.9.4
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
 ## Hraní
+- Klepnutím na soupeřovo jméno zvolíš reakci. Online ji dostane soupeř a připojená TV, nejvýš jednou za 15 sekund od každého hráče. Na společném zařízení a proti počítači se přehraje přímo na místě. Vypnout ji lze v menu hry nebo na TV.
 - V čekárně na TV i mobilu je šestimístný PIN. V nabídce Připojit se zadej PIN a jméno. PIN se po 30 minutách čekání mění a platí jen pro volná místa.
 - Při jednom vítězi se ukáže Špička! Všichni hráči mohou po dohrání hlasovat o odvetě. Při jednomyslném souhlasu zůstávají online místa i TV připojené.
 - „Cos udělal?“ přehraje na mobilu tahy soupeřů od tvého posledního tahu. TV ukáže až jedno celé kolo. Šipky zastaví automatické přehrávání. Ližba ukáže jen jazyk. Tyrkysový rámeček označuje kameny přidané ze stojánku. Po výpadku bez předchozího stavu se zobrazí jen výsledné řady s přidanými kameny.

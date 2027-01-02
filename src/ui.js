@@ -28,7 +28,7 @@ function versionLabel(){
  return '<span class="version">'+tr('Verze ','Versión ')+'APP_VERSION</span>'
 }
 function menu(){
- settle();
+ mobileFx.clear();settle();
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  clearTimeout(botTimer);closeBox();rec=s=d=null;sel=[];historySteps=[];zoom=false;
  document.documentElement.lang=db.lang;
@@ -125,7 +125,7 @@ function curtain(){
  app.innerHTML='<section id="curtain"><p class="eyebrow">'+tr('Předej zařízení','Pasa el dispositivo a')+'</p><h1>'+esc(current(s).n)+'</h1>'+btn('reveal',tr('Ukázat moje kameny','Ver mis fichas'),'primary')+btn('home','Menu')+'</section>'
 }
 function result(){
- settle();
+ mobileFx.clear();settle();
  const rank=s.players.slice().sort((a,b)=>points(a.h)-points(b.h));
  const winners=rank.filter(p=>points(p.h)===points(rank[0].h)),tie=winners.length>1;
  const mine=s.mode==='local'||winners.includes(s.players[rec.seat]);
@@ -283,7 +283,10 @@ function playerStrip(){
   const own=i===mine,active=p===current(s);
   const count=own?'<strong>'+(active?d.h.length:p.h.length)+'</strong>':'';
   const opened=p.open?'<span class="opened" aria-label="'+tr('Vyloženo','Apertura hecha')+'">✓</span>':'';
-  return '<div class="player '+(active?'active':'')+'">'+opened+'<b>'+esc(p.n)+'</b>'+count+'</div>'
+  const content=opened+'<b>'+esc(p.n)+'</b>'+count,cls='player '+(active?'active':'');
+  if(!own&&!s.end&&s.mode!=='mail'&&db.effects!==false)
+   return '<button class="'+cls+'" data-act="react:'+i+'" aria-label="'+tr('Reakce pro ','Reacción para ')+esc(p.n)+'">'+content+'</button>';
+  return '<div class="'+cls+'">'+content+'</div>'
  }).join('')
 }
 function turnNotice(delay=0){
@@ -568,7 +571,7 @@ function magnify(cx,cy){
  zoom=!zoom;render(true);table=$('#table');table.scrollTo(fx*table.scrollWidth-x,fy*table.scrollHeight-y)
 }
 function toolsMenu(){
- dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+'</div>')
+ dialog(esc(s.title),versionLabel()+'<p>'+tr('Tah ','Turno ')+(s.t+1)+' · '+esc(current(s).n)+'</p><div style="display:grid;gap:8px">'+btn('home',tr('Uložit a do menu','Guardar y salir'),'primary')+btn('reset',tr('Vrátit celý tah','Restablecer turno'),'soft')+btn('help',tr('Jak hrát','Cómo jugar'),'soft')+btn('language',db.lang==='cs'?'Español':'Česky','soft')+btn('audio',ic(db.sound?'on':'off')+tr('Zvuk','Sonido'),'soft')+btn('effects',tr('Reakce · ','Reacciones · ')+(db.effects===false?tr('vypnuté','desactivadas'):tr('zapnuté','activadas')),'soft')+'</div>')
 }
 function reviewLabel(){return tr('Cos udělal?','¿Qué hiciste?')}
 function reviewButton(){
@@ -587,6 +590,9 @@ function act(a){
  switch(key){
   case 'cs':case 'es':db.lang=a;save();menu();break;
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
+  case 'effects':db.effects=db.effects===false;save();mobileFx.clear();render(true);toolsMenu();break;
+  case 'react':reactionMenu(Number(id));break;
+  case 'fx':sendReaction(Number(id),a.split(':')[2]);break;
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
   case 'help':help();break;
   case 'review':showReview();break;
@@ -768,6 +774,35 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerup',enableAudio,true);
 document.addEventListener('keydown',enableAudio,true);
 document.addEventListener('click',enableAudio,true);
+const mobileFx=reactionPlayer(room=>db.effects!==false&&s?.id===room&&!s.end&&$('#game')&&!modal.open,reactionSound);
+function reactionMenu(to){
+ if(!s||s.end||to===ownSeat()||db.effects===false)return;
+ dialog(esc(s.players[to].n),'<div class="rxGrid">'+reactionList.map(([k,cz,es])=>
+  btn('fx:'+to+':'+k,rxIcon(k)+tr(cz,es))).join('')+'</div>');
+}
+let reacting=false;
+async function sendReaction(to,effect){
+ const r=rec,from=ownSeat();
+ if(reacting||db.effects===false||!r||s.end||to===from)return;
+ closeBox();
+ if(!network(r)){
+  mobileFx.receive(s.id,[{at:Date.now(),from,to,effect}],s.players);return
+ }
+ const cooldown=ms=>toast(tr('Další reakce za ','Otra reacción en ')+Math.ceil(ms/1000)+' s');
+ if(r.reactAfter>Date.now())return cooldown(r.reactAfter-Date.now());
+ reacting=true;
+ try{
+  const result=await requestTurn('react',s.id,r.key,{round:r.round||1,to,effect});
+  r.reactAfter=Date.now()+(result.cooldown||15000);
+  if(rec!==r||r.s.end)return;
+  if(result.cooldown)return cooldown(result.cooldown);
+  if(result.sent){
+   const item=reactionList.find(x=>x[0]===effect);
+   toast(tr(item[1],item[2])+' → '+r.s.players[to].n)
+  }
+ }catch(e){if(rec===r)toast(netError(e))}
+ finally{reacting=false}
+}
 const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
 menu();
 startNetwork();

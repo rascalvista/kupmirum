@@ -369,3 +369,10 @@ dialog:has(.trace) header{margin-bottom:5px}
 .localVote{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .localVote span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #voteBox small{display:block;color:var(--grey);margin-top:7px}
+button.player{min-height:32px;font-weight:inherit}
+button.player b{text-decoration:underline dotted #8af5d695;text-underline-offset:.2em}
+button.player:hover{color:#8af5d6}
+@media(prefers-reduced-motion:no-preference){
+ body:has(.rx-poke):not(.carrying) #rack .well{animation:rxTick .18s .45s,rxTick .18s 1.1s,rxTick .18s 1.74s}
+ @keyframes rxTick{50%{transform:translateY(-13%)}}
+}

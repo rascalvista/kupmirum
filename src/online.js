@@ -120,16 +120,17 @@ async function refreshRoom(r){
  if(!network(r)||sending.has(r)||syncing.has(r))return;
  syncing.add(r);
  try{
-  const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev});
+  const data=await requestTurn('sync',r.s.id,r.key,{rev:r.rev,effects:rec===r&&db.effects!==false});
   offline.delete(r);
-  if(!sending.has(r))receive(r,data)
+  if(!sending.has(r))receive(r,data);
+  if(rec===r&&data.effects&&!r.s.end&&!modal.open)mobileFx.receive(r.s.id,data.effects,r.s.players)
  }catch(e){offline.add(r);if(rec===r&&['missing','denied'].includes(e.message))toast(netError(e))}
  finally{syncing.delete(r);showConnection(r)}
 }
 function pollRooms(force=false){
  if(document.hidden||!force&&Date.now()<nextPoll)return;
- nextPoll=Date.now()+(rec?4000:15000);
- if(rec){if(network(rec)&&(force||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
+ nextPoll=Date.now()+(rec?rec.ready&&!rec.s.end&&db.effects!==false?2000:4000:15000);
+ if(rec){if(network(rec)&&(force||db.effects!==false||rec.s.end||waiting(rec)||offline.has(rec)))refreshRoom(rec)}
  else if(!modal.open)db.games.filter(network).filter(r=>!r.s.end||r.votes?.[r.seat]===true).forEach(refreshRoom)
 }
 async function sendTurn(draw){
