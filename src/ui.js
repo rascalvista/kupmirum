@@ -107,7 +107,7 @@ function readTurn(){
  if(old&&(old.s.t>=g.t||old.s.end||!g.end&&old.seat!==seat||!same(old.s.players.map(p=>p.n),g.players.map(p=>p.n)))){
  $('#bad').textContent=tr('Starší tah, duplicita nebo tah pro jiného hráče.','Turno antiguo, repetido o para otro jugador.');return}
  dialog(esc(g.title),'<p>'+(g.end?tr('Konečný výsledek','Resultado final'):tr('Hraješ jako ','Juegas como ')+esc(current(g).n))+'</p>'+finishBtns(btn('accept',tr('Otevřít','Abrir'),'primary')));
- $('[data-act=accept]').onclick=()=>{if(old){old.history=extendHistory(old.history,old.s,g);old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
+ $('[data-act=accept]').onclick=()=>{if(old){trackOpening(old,g);old.history=extendHistory(old.history,old.s,g);old.review=rememberPlay(old.s,g,old.review);old.s=g;delete old.d;save();openGame(old)}else startGame(g,seat)}
 }
 function mail(){
  settle();
@@ -179,6 +179,20 @@ function turnEffects(previous,next){
  if(!next?.last?.length||next.t<=previous.t)return null;
  const seat=(next.t-1)%next.players.length;
  return {seat,opening:!previous.players[seat].open&&next.players[seat].open,ids:next.last}
+}
+// Keep the notice for the first turn when this seat can rearrange the table.
+function trackOpening(record,next){
+ const old=record.s,n=next.players.length;
+ if(next.t<old.t||next.end){delete record.unlockAt;return}
+ const turns=record.unlockAt||{};
+ next.players.forEach((p,i)=>{
+  if(!p.open||turns[i]<next.t)delete turns[i];
+  if(p.open&&!old.players[i].open){
+   const opening=old.t+(i-old.t%n+n)%n;
+   if(opening<next.t&&next.t<=opening+n)turns[i]=opening+n
+  }
+ });
+ record.unlockAt=turns
 }
 function finishScene(turn){
  if(!turn||!$('#game')||!motionOK())return result();
@@ -282,8 +296,9 @@ function turnStatus(){
  const mine=s.players[ownSeat()],active=mine===current(s),sendingNow=sending.has(rec);
  const label=sendingNow?tr('Odesílám…','Enviando…'):active?tr('Jsi na tahu','Tu turno'):tr('Hraje ','Turno de ')+current(s).n;
  const opened=mine.open;
- const right=opened?tr('✓ Vyloženo · stůl odemčen','✓ Ya abriste · mesa libre'):
-  tr('Nevyloženo · potřebuješ 30+','Sin abrir · necesitas 30+');
+ const firstUnlocked=active&&rec.unlockAt?.[ownSeat()]===s.t;
+ const right=!opened?tr('Nevyloženo · potřebuješ 30+','Sin abrir · necesitas 30+'):
+  firstUnlocked?tr('✓ Vyloženo · stůl odemčen','✓ Ya abriste · mesa libre'):'';
  return {label,right,opened,mine:active&&!sendingNow}
 }
 function render(keep=false,fx={}){
@@ -292,7 +307,7 @@ function render(keep=false,fx={}){
  const me=current(s),bot=busy(),hand=fx.final?[]:waiting(rec)?s.players[rec.seat].h:(bot&&!network(rec)?s.players[0].h:d.h);
  const heads=playerStrip(),state=turnStatus();
  let by=tr('Seřadit podle barvy','Por color'),bn=tr('Seřadit podle čísla','Por número');
- app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+(s.demo?icon('hint','hint',tr('Nápověda','Pista')):'')+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="turnStrip" role="status"><b id="turnBadge" class="'+(state.mine?'mine':'')+'"><i aria-hidden="true"></i><span>'+esc(state.label)+'</span></b><span class="'+(state.opened?'unlocked':'')+'">'+state.right+'</span></div><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+drawButton()+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
+ app.innerHTML='<section id="game"><nav data-title="'+esc(s.title)+'">'+icon('tools','menu','Menu')+'<div id="players">'+heads+'</div>'+(s.demo?icon('hint','hint',tr('Nápověda','Pista')):'')+icon('zoom',zoom?'shrink':'expand',tr('Změnit přiblížení','Cambiar zoom'))+'</nav><div id="turnStrip" role="status"><b id="turnBadge" class="'+(state.mine?'mine':'')+'"><i aria-hidden="true"></i><span>'+esc(state.label)+'</span></b>'+(state.right?'<span class="'+(state.opened?'unlocked':'')+'">'+state.right+'</span>':'')+'</div><div id="stage"><div id="table"><div id="mat"></div></div><div id="bar"><span id="info"></span><span id="context" class="line"></span>'+'<span class="line" title="'+tr('Zbývá v zásobě','Reserva')+'"><svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="10" height="12" rx="1"/><path d="M5 3h10v12M8 1h9v12"/></svg>'+s.bag.length+'</span></div></div><footer id="controls"><div class="tools">'+btn('color','123','sort','title="'+by+'" aria-label="'+by+'"')+btn('number','111','sort','title="'+bn+'" aria-label="'+bn+'"')+'</div><div id="rackScroll"><div id="rack">'+hand.map(x=>tile(x)).join('')+'</div></div><div class="tools">'+icon('undo','undo',tr('Zpět','Deshacer'))+drawButton()+btn('play',(s.mode==='mail'||network(rec))?tr('Odeslat','Enviar'):tr('Hotovo','Listo'),'gold')+'</div></footer></section>';
  if(bot)document.querySelectorAll('#controls button,[data-act=hint]').forEach(x=>x.disabled=true);
  $('[data-act=undo]').disabled=bot||!historySteps.length;
  layout();statusLine();$('#table').scrollTo(left,top);$('#rackScroll').scrollLeft=rx;
@@ -510,6 +525,7 @@ function advance(next){
  clearTimeout(timeout);notice.textContent='';lastTap=null;
  if(!valid(next))throw Error('invalid state');
  const turn=turnEffects(s,next);
+ trackOpening(rec,next);
  rec.history=extendHistory(rec.history,s,next);
  rec.review=rememberPlay(s,next,rec.review);
  closeBox();s=next;rec.s=s;delete rec.d;save();sel=[];historySteps=[];d=draft(s);

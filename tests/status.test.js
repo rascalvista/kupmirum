@@ -13,8 +13,32 @@ const after={...state,t:1};ctx.receive(rec,{rev:2,s:after});ctx.receive(rec,{rev
 assert.equal(alerts,1);
 ctx.s=after;ctx.d.h=after.players[1].h;
 assert.equal(ctx.turnStatus().label,'Jsi na tahu');
-after.players[1].open=true;assert.match(ctx.turnStatus().right,/odemčen/);
+after.players[1].open=true;assert.equal(ctx.turnStatus().right,'');
+assert(ctx.playerStrip().includes('✓'));
 ctx.s.mode='local';ctx.s.t=0;ctx.d.h=ctx.s.players[0].h;
 assert(!ctx.playerStrip().includes('12'));
 assert(!fs.readFileSync('tv/tv.js','utf8').includes('p.count'));
 console.log('Private counts, opening and single turn alerts OK');
+for(const n of [2,3,4]){
+ ctx.current=g=>g.players[g.t%n];
+ for(const mode of ['net','local','bot','mail']){
+  if(mode==='bot'&&n!==2)continue;
+  const seat=mode==='bot'?0:n-1;
+  const t=n*3+seat;
+  const game={mode,t,players:Array.from({length:n},(_,i)=>({open:false,h:[],n:'P'+i}))};
+  ctx.rec={s:game,seat};ctx.s=game;
+  for(let k=1;k<=2*n;k++){
+   let next=structuredClone(ctx.s);next.t++;
+   next.players[seat].open=true;
+   ctx.trackOpening(ctx.rec,next);
+   ctx.s=next;ctx.rec=JSON.parse(JSON.stringify({...ctx.rec,s:next}));
+   if(ctx.ownSeat()!==seat)continue;
+   if(k===n){
+    assert.match(ctx.turnStatus().right,/odemčen/);
+    ctx.tr=(_,es)=>es;assert.match(ctx.turnStatus().right,/mesa libre/);ctx.tr=x=>x
+   }else assert.equal(ctx.turnStatus().right,'');
+   assert(ctx.playerStrip().includes('✓'))
+  }
+ }
+}
+console.log('First unlocked turn only, including after reload and later turns OK')

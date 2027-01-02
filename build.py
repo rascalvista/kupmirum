@@ -22,7 +22,7 @@ html=''' <!doctype html>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'''+read("core.js")+'\n'+audio+'\n'+read('joker.js')+'\n'+read('party.js')+'\n'+read('review.js')+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.9.1'
+version='0.9.2'
 Path('index.html').write_text(html.replace('APP_VERSION',version))
 
 # Inline the same vector on TV without another request during a game.

@@ -100,6 +100,7 @@ function receive(r,data){
   ?next.find(x=>!hand.includes(x)):undefined;
  const wasWaiting=waiting(r);
  const turn=turnEffects(r.s,data.s);
+ trackOpening(r,data.s);
  const seat=r.s.t%r.s.players.length;
  const rivalDraw=r.ready&&seat!==r.seat&&data.s.t===r.s.t+1&&data.s.bag.length<r.s.bag.length;
  if(!data.history)r.history=extendHistory(r.history,r.s,data.s);

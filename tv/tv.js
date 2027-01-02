@@ -21,7 +21,7 @@ function render(sweep){
  $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
  $('turn').textContent=$('left').textContent='';
  if(!room){
-  $('state').textContent='KupMiRum · 0.9.1';
+  $('state').textContent='KupMiRum · 0.9.2';
   main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
   var buttons=$('choose').children;
   for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
@@ -30,7 +30,7 @@ function render(sweep){
  if(!data||!data.ready){
   var names=data?data.players.filter(function(p){return p.n}).map(function(p){return esc(p.n)}):[];
   main.innerHTML='<div id="join"><canvas id="code"></canvas><article><h1>'+tr('Načti QR kód','Escanea el QR')+'</h1><p>'+tr('Nebo v KupMiRum zvol „Připojit se“ a zadej PIN.','O elige «Unirme» en KupMiRum e introduce el PIN.')+'</p><div class="roomPin">'+(data&&data.pin?'PIN '+pinText(data.pin):'…')+'</div><h2>'+tr('Hráči','Jugadores')+' · '+names.length+' / '+room.count+'</h2><p id="names">'+names.join(' · ')+'</p></article></div>';
-  drawQR('https://rascalvista.github.io/kupmirum/?v=tv091#join='+room.id+'.'+room.key+'.tv'+room.count);
+  drawQR('https://rascalvista.github.io/kupmirum/?v=tv092#join='+room.id+'.'+room.key+'.tv'+room.count);
   return
  }
  if(reviewing&&review){
