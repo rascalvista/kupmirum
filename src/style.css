@@ -300,8 +300,6 @@ dialog:has(>.drawPreview:only-child){
  .thinking i:nth-child(3){animation-delay:.22s}
  @keyframes dotHop{0%,55%,100%{transform:none}25%{transform:translateY(-.32em)}}
 
- body:not(.carrying) #rack>.tile:only-child:not(.sel){animation:nerves 3.8s .8s infinite}
- @keyframes nerves{0%,13%,100%{transform:none}3%,9%{transform:translateX(-2%) rotate(-4deg)}6%,11%{transform:translateX(2%) rotate(4deg)}}
 
 }
 

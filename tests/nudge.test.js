@@ -18,6 +18,10 @@ const opening=tryRack([0,9,10,11]);
 const [a]=opening(),[b]=opening();
 assert([9,10,11].includes(a)&&[9,10,11].includes(b)&&a!==b);
 assert.deepEqual(tryRack([3],false,[[0,1,2]])(),[]);
+// A lone blue 12 stays still unless the solver can play it.
+assert.deepEqual(tryRack([24],true,[[0,1,2]])(),[]);
+assert.deepEqual(tryRack([24],true,[[21,22,23]])(),[24]);
+assert.doesNotMatch(fs.readFileSync("src/style.css","utf8"),/nerves|#rack[^{}]*:only-child[^{}]*\{[^}]*animation/);
 const extend=tryRack([3],true,[[0,1,2]]);
 assert.deepEqual(extend(),[3]);
 ctx.busy=()=>true;assert.deepEqual(extend(),[]);
