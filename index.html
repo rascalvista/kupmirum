@@ -1887,7 +1887,7 @@ function act(a){
   case 'reveal':render(false,s.last?.length?{replay:true,turn:{seat:(s.t-1)%s.players.length,ids:s.last}}:{});break;
   case 'share':share();break;
   case 'yes':case 'no':voteAgain(key==='yes',Number(id));break;
-  case 'again':if(network(rec)){let count=s.players.length,name=s.players[rec.seat].n;setup();$('#count').value=count;$('#p0').value=name;$('#title').value=s.title;break}startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
+  case 'again':if(rec.winTest){startWinTest();break}if(network(rec)){let count=s.players.length,name=s.players[rec.seat].n;setup();$('#count').value=count;$('#p0').value=name;$('#title').value=s.title;break}startGame(s.demo?practice(s.title,you(),cpu()):deal(s.players.map(p=>p.n),s.mode,s.title));break;
   case 'hint':hint();break;
   case 'drop':move(sel,'new');break;
   case 'split':split();break;
@@ -2076,7 +2076,14 @@ async function sendReaction(to,effect){
  finally{reacting=false}
 }
 const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
+function startWinTest(){
+ const game=practice(tr('Test výhry','Prueba de victoria'),you(),cpu());
+ // Keep this draft outside db.games so a reload never adds a saved game.
+ openGame({s:game,seat:0,winTest:true,d:suggest(game,draft(game))});
+ toast(tr('Pro výhru stačí stisknout Hotovo.','Pulsa Listo para ganar.'))
+}
 menu();
+if(!location.hash&&new URLSearchParams(location.search).get('test')==='win')startWinTest();
 startNetwork();
 </script>
 <!-- Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
