@@ -591,6 +591,7 @@ function act(a){
   case 'cs':case 'es':db.lang=a;save();menu();break;
   case 'language':db.lang=tr('es','cs');document.documentElement.lang=db.lang;save();render(true);break;
   case 'effects':db.effects=db.effects===false;save();mobileFx.clear();render(true);toolsMenu();break;
+  case 'preview':previewEffect(id);break;
   case 'react':reactionMenu(Number(id));break;
   case 'fx':sendReaction(Number(id),a.split(':')[2]);break;
   case 'audio':toggleAudio();if($('#game'))toolsMenu();else menu();break;
@@ -804,12 +805,33 @@ async function sendReaction(to,effect){
  finally{reacting=false}
 }
 const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
-function startWinTest(){
+function previewPicker(){
+ dialog(tr('Animace','Animaciones'),'<div class="rxGrid rxSamples">'+reactionList.concat([['win','Špička!','¡Puntita!']]).map(([k,cz,es])=>
+  btn('preview:'+k,rxIcon(k)+tr(cz,es))).join('')+'</div>');
+}
+function previewEffect(k){
+ if(!rec?.winTest||!modal.open)return;
+ const game=$('#game'),r=rec;
+ closeBox();
+ const sample=reactionPlayer(()=>true,reactionSound);
+ game.inert=true;
+ if(k==='win')tipCelebration(tr);
+ else sample.receive(s.id,[{effect:k,from:0,to:1,at:0}],s.players);
+ setTimeout(()=>{
+  game.inert=false;
+  if(r===rec&&!s.end&&!modal.open)previewPicker()
+ },k==='win'?3000:2620)
+}
+function startWinTest(preview=false){
  const game=practice(tr('Test výhry','Prueba de victoria'),you(),cpu());
  // Keep this draft outside db.games so a reload never adds a saved game.
  openGame({s:game,seat:0,winTest:true,d:suggest(game,draft(game))});
+ if(preview)return previewPicker();
  toast(tr('Pro výhru stačí stisknout Hotovo.','Pulsa Listo para ganar.'))
 }
 menu();
-if(!location.hash&&new URLSearchParams(location.search).get('test')==='win')startWinTest();
+if(!location.hash){
+ const test=new URLSearchParams(location.search).get('test');
+ if(test==='win'||test==='effects')startWinTest(test==='effects')
+}
 startNetwork();

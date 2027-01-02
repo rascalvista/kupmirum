@@ -1,6 +1,6 @@
 # kupmirum
 
-## Verze 0.9.4
+## Verze 0.9.5
 
 Česko-španělská hra s číselnými kameny. Hotový soubor `index.html` lze otevřít v moderním prohlížeči nebo umístit na statický web. Vše včetně písem funguje bez externích knihoven.
 
@@ -26,3 +26,7 @@ Spusť `python3 build.py` pro sestavení jednoho HTML souboru a `node tests/core
 ## GitHub Pages
 
 Pro publikování z větve zvol v Settings → Pages možnost Deploy from a branch, větev `main` a adresář `/ (root)`. Po změně zdrojů spusť `python3 build.py` a zahrň aktualizovaný `index.html` do stejného commitu.
+
+## Animace a rychlý test
+- `?test=effects` spustí místní přehrávač všech reakcí včetně vítězné Špičky. Výběr se po animaci vrací. `?test=win` připraví samotné zakončení partie tlačítkem Hotovo.
+- Modely pro animace generuje Blender 4.3.2. Z kořene projektu spusť `sh art/render.sh`, pak `python art/pack.py` a nakonec `python build.py`. Pro úpravy hry bez změny modelů stačí poslední příkaz. Hotové podklady v souboru `src/cast.css` používá TV i mobil. Do mobilní verze se při sestavení vloží přímo.

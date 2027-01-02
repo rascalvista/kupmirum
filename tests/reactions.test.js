@@ -22,3 +22,20 @@ vm.runInNewContext(ui.slice(ui.indexOf('function reactionMenu'),ui.indexOf('let 
 ctx.reactionMenu(1);assert(ctx.menu.includes('fx:1:web')&&ctx.menu.includes('Telaraña'));assert.equal(ctx.menu.match(/fx:1:/g).length,11);
 new vm.Script(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]);
 console.log('11 reactions, recipient menu, display queue, deduplication and mute OK')
+const layers=fs.readFileSync('src/cast.css','utf8');
+const frames=[...layers.matchAll(/\.km-([a-z]+)\{background-image:url\(data:image\/webp;base64,([^)]+)/g)];
+assert.equal(frames.length,20);
+for(const [_,k,encoded] of frames)assert.equal(Buffer.from(encoded,'base64').toString('ascii',8,12),'WEBP',k);
+for(const [k] of ctx.reactionList){
+ const html=ctx.rxScene(k);assert(html.includes('km-'+k));
+ for(const [,part] of html.matchAll(/km-([a-z]+)/g))assert(frames.some(([,n])=>part===n),part);
+}
+ctx.document.createElement=()=>({setAttribute(){},remove(){}});
+vm.runInNewContext(read('party'),ctx);
+for(const spanish of [false,true]){
+ ctx.tipCelebration((a,b)=>spanish?b:a);
+ const html=stages.at(-1).innerHTML;
+ assert(html.includes('km-wink')&&html.includes('km-win'));
+ assert(html.includes(spanish?'¡PUNTITA!':'ŠPIČKA!'));
+}
+console.log('All 20 3D layers, 11 effects and both win titles verified')

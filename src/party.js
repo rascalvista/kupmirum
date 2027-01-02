@@ -9,15 +9,15 @@ function votesView(players,votes,tr,esc){
  }).join('')+'</div></div>'
 }
 function tipCelebration(tr){
- var el=document.createElement('div');
+ var el=document.createElement('div'),word=tr('ŠPIČKA!','¡PUNTITA!'),bits='';
  el.className='tipShow';el.setAttribute('aria-hidden','true');
- el.innerHTML='<div class="tipSniff"><svg viewBox="0 0 310 170" fill="none">'+
- '<defs><linearGradient id="skinTip" x2=".28" y2="1"><stop stop-color="#ffe4ae"/><stop offset=".58" stop-color="#ffa480"/><stop offset="1" stop-color="#c54555"/></linearGradient><radialGradient id="blushTip"><stop stop-color="#ff5968"/><stop offset="1" stop-color="#ff5968" stop-opacity="0"/></radialGradient></defs>'+
- '<path d="M-5 5Q38 3 82 35C128 69 163 78 244 88Q263 91 250 103Q229 123 146 132Q121 149 79 141Q28 137 -5 167" fill="url(#skinTip)" stroke="#53222e" stroke-width="5"/>'+
- '<ellipse cx="213" cy="99" rx="39" ry="17" fill="url(#blushTip)"/><path d="M50 99Q73 58 125 94Q150 112 146 132Q127 149 88 140" fill="url(#skinTip)" stroke="#b95250" stroke-width="4"/>'+
- '<path d="M82 130Q91 104 121 125Q136 139 116 135Q92 126 82 130" fill="#642137"/><path d="M82 94Q99 86 113 99M165 87L216 95" stroke="#fff1d2" stroke-width="7" stroke-linecap="round"/>'+
- '<path d="M268 71L284 53M275 93L300 90M267 114L285 130" stroke="#ffc548" stroke-width="6" stroke-linecap="round"/></svg></div>'+
- '<b>'+tr('Špička!','¡Puntita!')+'</b>';
+ for(var i=0;i<34;i++){
+  var x=Math.cos(i*2.39),y=Math.sin(i*2.39),r=28+(i*9%26);
+  bits+='<i class="'+(i%4?'tipFoil':'kmPart km-star')+'" style="--dx:'+(x*r).toFixed(2)+'vw;--dy:'+(y*r).toFixed(2)+'vh;--tilt:'+(i*127%480)+'deg;animation-delay:'+(0.56+i%5*.028)+'s"></i>'
+ }
+ el.innerHTML='<div class="tipFlares"></div><div class="tipSpray">'+bits+'</div>'+
+  '<div class="tipFrame"><div class="tipKing">'+rxPart('win')+rxPart('wink')+rxPart('star','tipSpark')+'</div>'+
+  '<div class="tipWord"><b data-word="'+word+'">'+word+'</b>'+rxPart('star','tipGlint')+'</div></div>';
  document.body.appendChild(el);
- setTimeout(function(){el.remove()},2650)
+ setTimeout(function(){el.remove()},2990)
 }

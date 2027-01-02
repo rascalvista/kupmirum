@@ -1,57 +1,142 @@
-.rxGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.rxGrid button{flex-direction:column;background:#25262a;border:1px solid #ffffff14;border-radius:12px;padding:8px 2px;font-size:14px;gap:3px}
-.rxGrid button:hover,.rxGrid button:focus-visible{background:#28443e;color:#8af5d6}
-.rxGrid button:first-child{background:radial-gradient(ellipse at top,#573865,#282336);border-color:#b58af6}
-.rxGrid button svg{width:clamp(34px,6.6vh,60px);height:auto}
-.rxGrid button:first-child svg{width:clamp(34px,6.6vh,60px)}
-.rxGrid button:last-child{grid-column:span 2}
-dialog:has(.rxGrid){padding:15px;width:min(440px,96vw)}
+/* The picker and the big animations use exactly the same pieces. */
+.kmPart,.rxPair,.rxArt,.rxLegs{display:block;position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}
+.rxGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rxGrid button{flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#3b3d48,#24252b 72%);box-shadow:inset 0 1px 0 #ffffff10,0 2px 3px #0003;border:1px solid #ffffff0f;border-radius:14px;padding:8px 1px;font-size:14px;gap:4px;letter-spacing:-.02em}
+.rxGrid button:hover,.rxGrid button:focus-visible{background:radial-gradient(ellipse at top,#366257,#1b3330);color:#8af5d6}
+.rxGrid .rxArt{position:relative;width:clamp(39px,8.5vh,80px);height:clamp(39px,8.5vh,80px);filter:drop-shadow(0 3px 3px #0006);transition:transform .18s}
+.rxGrid button:hover .rxArt{transform:rotate(-7deg) scale(1.09)}
+.rxGrid button:first-child{background:radial-gradient(ellipse at top,#593b80,#302640);border-color:#b58af688}
+.rxGrid button:last-child{grid-column:span 2;background:radial-gradient(ellipse at top,#64452c,#322922);border-color:#ffbf4055}
+.rxGrid .rxArt-rum{transform:scale(1.28)}
+.rxGrid button:last-child:hover .rxArt{transform:rotate(-6deg) scale(1.35)}
+dialog:has(.rxGrid){padding:15px;width:min(440px,96vw);border-radius:22px}
 dialog:has(.rxGrid) header{margin-bottom:10px}
 dialog:has(.rxGrid) h2{overflow-wrap:anywhere;font-size:23px}
 @media(orientation:landscape) and (max-height:540px){
  dialog:has(.rxGrid){width:min(720px,96vw);padding:10px}
- .rxGrid{grid-template-columns:repeat(6,1fr)}
+ .rxGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
  .rxGrid button{font-size:13px}
 }
+.rxArt .rxLegs{height:100%;width:100%;overflow:visible}
+.rxArt-web{transform:scale(.8)}
+.rxArt-poke{transform:rotate(-12deg)}
+.rxArt-sleep{transform:scale(1.28)}
+.rxArt-lick .km-tongue{transform:translateY(26%) scale(.36,.44)}
+.rxArt-kiss .km-heart{transform:translate(31%,6%) scale(.4) rotate(20deg)}
+.rxLeft{transform:translate(-23%,0) rotate(14deg) scale(.61)}
+.rxRight{transform:translate(23%,0) rotate(-14deg) scale(-.61,.61)}
+.rxArt-clap .rxLeft{transform:translate(-13%,0) rotate(22deg) scale(.81)}
+.rxArt-clap .rxRight{transform:translate(13%,3%) rotate(-22deg) scale(-.81,.81)}
 .rxStage,.rxStage *{pointer-events:none!important;user-select:none}
-.rxStage{position:fixed;inset:0;overflow:hidden;z-index:85;animation:rxFade 2.55s both;isolation:isolate}
-.rxCaption{position:absolute;top:13%;left:50%;transform:translateX(-50%);background:#121219ee;color:#fff4da;border:1px solid #ffffff52;box-shadow:0 6px 24px #0005;border-radius:2em;padding:.5em 1em;text-align:center;max-width:90vw;width:max-content;overflow-wrap:anywhere;font:bold clamp(14px,3vmin,32px)/1.2 Arial,sans-serif}
-.rxActor{position:absolute;left:50%;top:50%;width:48vmin;aspect-ratio:1;margin:-24vmin;animation:rxBounce 2.4s both;filter:drop-shadow(0 1vmin 1.6vmin #0007)}
-.rxActor svg{width:100%;height:auto;overflow:visible}
-@keyframes rxFade{0%,100%{opacity:0}6%,80%{opacity:1}}
-@keyframes rxBounce{0%{transform:scale(.04)}22%,66%{transform:scale(1.13) rotate(-8deg)}34%,85%{transform:scale(.95) rotate(5deg)}100%{transform:scale(.01)}}
-.rxWeb{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #161526);animation:rxSpread 2.45s both}
-@keyframes rxSpread{0%{transform:scale(.02) rotate(-20deg)}23%{transform:scale(1.09)}34%,85%{transform:none}100%{transform:translateY(100%) rotate(9deg)}}
-.rx-web .rxActor{width:23vmin;margin:-11.5vmin;animation:rxSpider 2.5s both}
-.rxThread{position:absolute;left:50%;height:55%;width:2px;background:white;animation:rxSpider 2.5s both}
-@keyframes rxSpider{0%,12%{transform:translateY(-70vh)}36%{transform:translateY(12vh)}48%,71%{transform:translateY(-2vh)}60%,81%{transform:translateY(4vh)}100%{transform:translateY(-75vh)}}
-.rx-eyes .rxActor{top:auto;bottom:-4vmin;margin-bottom:0;animation:rxPeek 2.5s both}
-@keyframes rxPeek{0%,100%{transform:translateY(100%)}24%,80%{transform:translateY(-20%)}}
-.rxActor .rxPupil{animation:rxLook 2.4s both}
-@keyframes rxLook{25%,40%{transform:translateX(-15px)}52%,70%{transform:translateX(15px)}}
-.rx-poke .rxActor{width:67vw;margin:-33.5vw;left:17%;animation:rxPoke 2.2s both}
-@keyframes rxPoke{0%,100%{transform:translateX(-90%)}21%,50%,79%{transform:translateX(3%) scaleY(1.08)}34%,63%{transform:translateX(-20%)}}
-.rx-clock .rxArt{animation:rxRing .09s infinite alternate}
-@keyframes rxRing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-.rxActor .rxHand{animation:rxSpin .6s linear infinite}
+.rxStage{--halo:#6942ae66;position:fixed;inset:0;overflow:hidden;z-index:85;animation:rxFade 2.56s both;isolation:isolate;background:radial-gradient(circle at center,var(--halo),transparent 58vmin),#08081054}
+.rxCaption{position:absolute;top:10%;left:50%;transform:translateX(-50%);background:linear-gradient(140deg,#262431fa,#15151cfa);color:#fff4da;border:1px solid #ffffff36;box-shadow:inset 0 1px 1px #ffffff10,0 5px 18px #0005;border-radius:2em;padding:.48em 1em;text-align:center;max-width:90vw;width:max-content;overflow-wrap:anywhere;font:bold clamp(14px,2.4vmin,32px)/1.2 DM,Arial,sans-serif;animation:rxLabel .36s both}
+.rxActor{position:absolute;left:50%;top:50%;width:53vmin;height:53vmin;margin:-26.5vmin;animation:rxBounce 2.53s both}
+.rxActor .rxArt{filter:drop-shadow(0 2vmin 1.6vmin #08041477)}
+@keyframes rxFade{0%,100%{opacity:0}7%,83%{opacity:1}}
+@keyframes rxLabel{0%{opacity:0;transform:translate(-50%,-40%)}}
+@keyframes rxBounce{0%{transform:scale(.05)}15%{transform:scale(1.08) rotate(-8deg)}26%{transform:scale(.94) rotate(4deg)}42%,75%{transform:scale(1)}85%{transform:scale(1.07) rotate(-6deg)}100%{transform:scale(.02) translateY(80vh)}}
+.rxBurst{position:absolute;left:50%;top:50%;width:0;height:0}
+.rxBit{display:block;position:absolute;left:0;top:0;width:var(--size);height:var(--size);margin:calc(-.5 * var(--size));animation:rxFly .63s cubic-bezier(.15,.55,.3,1) both}
+@keyframes rxFly{0%{transform:scale(.05);opacity:0}18%{opacity:1}55%{transform:translate(var(--x),var(--y)) scale(1.35) rotate(var(--twist));opacity:1}100%{transform:translate(calc(1.24 * var(--x)),calc(1.24 * var(--y))) scale(.12) rotate(var(--twist));opacity:0}}
+.rxRipple{position:absolute;top:50%;left:50%;width:38vmin;height:38vmin;margin:-19vmin;border-radius:50%;border:1.6vmin solid #fff4bc;box-shadow:inset 0 0 4vmin #ffc44066;animation:rxRipple .41s ease-out both}
+@keyframes rxRipple{0%{transform:scale(.02);opacity:0}18%{opacity:.82}100%{transform:scale(1.6);opacity:0}}
+/* Pavučina */
+.rx-web{--halo:#985df64d;background-color:#100c2280}
+.rxWeb{position:absolute;inset:0;width:100%;height:100%;animation:rxSpread 2.52s both}
+@keyframes rxSpread{0%{transform:scale(.02) rotate(-10deg)}19%{transform:scale(1.08) rotate(2deg)}29%{transform:scale(.98)}39%,84%{transform:none}100%{transform:scale(1.2);opacity:0}}
+.rx-web .rxActor{width:37vmin;height:37vmin;margin:-18.5vmin;animation:rxSpider 2.55s both}
+.rxThread{position:absolute;left:50%;bottom:50%;height:80vh;width:2px;background:#fff;animation:rxSpider 2.55s both}
+@keyframes rxSpider{0%,10%{transform:translateY(-79vh)}33%{transform:translateY(11vh)}46%{transform:translateY(-3vh)}58%{transform:translateY(4vh)}71%{transform:translateY(0)}82%{transform:translateY(3vh)}100%{transform:translateY(-80vh)}}
+.rx-web .rxArt{animation:rxPendulum 1.18s ease-in-out infinite alternate;transform-origin:center 25%}
+@keyframes rxPendulum{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.rx-web .rxLeg{transform-origin:20px 55px;animation:rxScuttle .27s infinite alternate}
+@keyframes rxScuttle{to{transform:rotate(13deg)}}
+.rx-web .km-blink,.rx-eyes .km-shut,.rx-eyes .km-right{opacity:0;animation:rxBlink 2.55s steps(1) both}
+.rx-web .km-web,.rx-eyes .km-eyes{animation:rxOpen 2.55s steps(1) both}
+@keyframes rxBlink{0%,45%,74%{opacity:0}40%,69%{opacity:1}}
+@keyframes rxOpen{0%,45%,74%{opacity:1}40%,69%{opacity:0}}
+/* Kontrola */
+.rx-eyes .rxActor{top:73%;width:66vmin;height:66vmin;margin:-33vmin;animation:rxPeek 2.54s both}
+@keyframes rxPeek{0%,100%{transform:translateY(76vh)}20%,37%{transform:translate(-9%,-4%) rotate(-8deg)}47%,66%{transform:translate(10%,0) rotate(8deg)}76%,84%{transform:translate(-4%,-6%) rotate(-5deg)}}
+.rx-eyes .km-right{animation-name:rxRightLook}
+@keyframes rxRightLook{0%,69%{opacity:0}45%{opacity:1}}
+/* Šťouch */
+.rx-poke{--halo:#33e1bb40}
+.rx-poke .rxActor{width:74vmin;height:74vmin;margin:-37vmin;animation:rxPoke 2.5s cubic-bezier(.3,0,.4,1) both;transform-origin:96% 44%}
+.rx-poke .rxArt{transform:none}
+.rx-poke .rxBurst,.rx-poke .rxRipple{top:46%}
+@keyframes rxPoke{
+ 0%,100%{transform:translateX(-110vw)}
+ 13%,37%,62%{transform:translateX(-72%) rotate(-9deg)}
+ 18%,44%,69.6%{transform:translateX(-46%) scale(1,1.04)}
+ 20%,46%,72%{transform:translateX(-46%) scale(.95,1.11)}
+ 26%,52%,80%{transform:translateX(-62%) rotate(-6deg)}
+}
+/* Tomato */
+.rx-tomato{--halo:#ff2d1044}
+.rx-tomato .rxActor{animation:none}
+.rx-tomato .km-tomato{animation:rxPitch .455s cubic-bezier(.6,.05,.97,.54) both}
+@keyframes rxPitch{0%{transform:translate(45%,-17%) scale(.04) rotate(-160deg)}92%{opacity:1;transform:scale(1.25) rotate(14deg)}100%{transform:scale(1.61,.6);opacity:0}}
+.rx-tomato .km-splat{animation:rxCrush 1.98s .41s both;transform-origin:50% 32%}
+@keyframes rxCrush{0%{transform:scale(.05);opacity:0}8%{transform:scale(1.6,1.42);opacity:1}17%{transform:scale(1.25,1.36)}63%{transform:translateY(12%) scale(1.12,1.48)}100%{transform:translateY(72vh) scale(.92,1.83)}}
+.rxB-juice .rxBit,.rxB-rum .rxBit{border-radius:60% 41% 53% 44%;background:radial-gradient(ellipse at 32% 21%,#fff5da 1%,#ff8962 9%,#ff3111 36%,#b60811 80%);box-shadow:0 .6vmin 1.2vmin #32060044;animation:rxDrop 1.84s both}
+@keyframes rxDrop{0%{opacity:0;transform:scale(0)}15%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--twist)) scale(.83,1.16)}34%{opacity:1;transform:translate(var(--x),calc(var(--y) + 2.4vmin)) scale(.87,1.03)}66%{opacity:.9;transform:translate(var(--x),calc(var(--y) + 13vmin)) scale(.64,1.56)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 69vmin)) scale(.36,2.1)}}
+/* Alarm */
+.rx-clock,.rx-rum,.rx-clap{--halo:#ffac2044}
+.rx-clock .rxArt{animation:rxRing .08s .32s 14 alternate}
+@keyframes rxRing{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.rxSecond{position:absolute;top:31.3%;left:49.3%;border-radius:8px;width:1.4%;height:28%;transform-origin:50% 82%;background:#df1621;animation:rxSpin .62s linear infinite}
+.rx-clock .rxRipple{animation:rxRipple .48s .28s 3 both}
+.rx-clock .rxRipple:nth-child(2){animation-delay:.51s}
 @keyframes rxSpin{to{transform:rotate(360deg)}}
-.rx-lick .rxActor{width:65vmin;margin:-32.5vmin;animation:rxSlurp 2.45s both;transform-origin:50% 80%}
-@keyframes rxSlurp{0%,100%{transform:translateY(95vh)}35%{transform:translateY(-16vh) scaleY(2.4) rotate(-6deg)}60%{transform:translateY(-12vh) scaleY(2.6) rotate(7deg)}}
-.rxStage i{position:absolute;display:block;font:bold 9vmin Arial;color:#bc96ff;opacity:0;animation:rxFloat 1.5s both}
-.rx-kiss i{color:#ff3464}
-@keyframes rxFloat{0%{opacity:0;transform:scale(.2)}23%{opacity:.9}100%{opacity:0;transform:translateY(-22vh) rotate(24deg) scale(1.35)}}
-.rx-gas i{width:35vmin;height:35vmin;margin:-17vmin;border-radius:50%;background:radial-gradient(#9eda44dc,#97c43600 70%)}
-.rx-tomato .rxActor{animation:rxSplat 2.45s both}
-@keyframes rxSplat{0%{transform:scale(.01) rotate(-180deg)}19%{transform:scale(1.4)}25%{transform:scale(1.55,.8)}100%{transform:translateY(57vh) scale(.86,1.6)}}
-.rx-tomato i,.rx-rum i{width:8vmin;height:12vmin;border-radius:62% 40% 55% 40%;background:#ff4036;animation:rxDrip 1.8s both}
-.rx-rum i{background:#ffa124c9;width:4vmin;height:7vmin}
-@keyframes rxDrip{0%{opacity:0;transform:scale(0)}12%{opacity:1;transform:scale(1.4)}70%{opacity:1}100%{opacity:0;transform:translateY(35vh) scale(.6,2.1)}}
-.rx-clap .rxLeft,.rx-clap .rxRight{animation:rxClap .65s 3 both}
+/* Sleep */
+.rx-sleep .rxActor{animation:rxNod 2.5s both}
+@keyframes rxNod{0%,100%{transform:translateY(65vh) rotate(-30deg)}19%{transform:translateY(-3%) rotate(9deg)}39%{transform:translateY(7%) rotate(-12deg)}55%{transform:translateY(-6%) rotate(12deg)}74%,81%{transform:translateY(5%) rotate(-12deg)}}
+.rxDream{position:absolute;left:62%;top:43%}
+.rxDream b{position:absolute;font:bold 9vmin/1 DM,Arial,sans-serif;color:#e3efff;text-shadow:0 .06em #91c6fa,0 .12em #275488,0 .2em .25em #040f40;animation:rxSnore 1.32s .32s both}
+.rxDream b:nth-child(2){animation-delay:.64s}
+.rxDream b:nth-child(3){animation-delay:.96s}
+@keyframes rxSnore{0%{opacity:0;transform:scale(.05)}40%{opacity:1;transform:translate(.54em,-1em) rotate(15deg) scale(.8)}78%{opacity:1}100%{opacity:0;transform:translate(1.33em,-3.12em) rotate(-15deg) scale(1.42)}}
+/* Hands and tumblers */
+.rx-clap .rxActor,.rx-rum .rxActor{width:80vmin;height:80vmin;margin:-40vmin}
+.rx-clap .rxActor{animation:rxApplause 2.5s both}
+@keyframes rxApplause{0%,100%{transform:translateY(68vh) scale(.7)}13%,79%{transform:none}}
+.rx-clap .km-clap{animation:rxClap .65s 3 both;transform-origin:50% 75%}
 .rx-clap .rxRight{animation-name:rxOther}
-@keyframes rxClap{0%,100%{transform:translateX(-65px)}55%{transform:translateX(19px)}}
-@keyframes rxOther{0%,100%{transform:translateX(65px)}55%{transform:translateX(-19px)}}
-.rx-rum .rxLeft{animation:rxToastL 2.2s both}
-.rx-rum .rxRight{animation:rxToastR 2.2s both}
-@keyframes rxToastL{0%,100%{transform:translateX(-240px)}30%{transform:translateX(2px)}45%,71%{transform:translateX(-25px)}}
-@keyframes rxToastR{0%{transform:translateX(240px)}30%{transform:translateX(-2px)}46%{transform:translateX(35px) rotate(20deg)}80%,100%{transform:translate(96px,115px) rotate(142deg)}}
-@media(prefers-reduced-motion:reduce){.rxStage,.rxStage *{animation:none!important}.rxStage i{display:none}.rxStage .rxActor{width:27vmin;margin:-13.5vmin;top:50%;left:50%}}
+.rx-clap .rxBurst,.rx-clap .rxRipple{top:36%}
+@keyframes rxClap{0%,100%{transform:translateX(-31%) rotate(-15deg) scale(.63)}56%{transform:translate(-9%,-5%) rotate(23deg) scale(.64)}66%{transform:translate(-11%,-4%) rotate(20deg) scale(.62)}}
+@keyframes rxOther{0%,100%{transform:translateX(31%) rotate(15deg) scale(-.63,.63)}56%{transform:translate(9%,-1%) rotate(-23deg) scale(-.67,.67)}66%{transform:translate(11%,0) rotate(-20deg) scale(-.66,.66)}}
+.rx-rum .rxActor{animation:none}
+.rx-rum .rxLeft{animation:rxCheers 2.46s both}
+.rx-rum .rxRight{animation:rxSpill 2.46s both}
+.rx-rum .rxBurst{top:37%}
+.rxB-rum .rxBit{background:radial-gradient(ellipse at 34% 20%,#fff5b9 2%,#ffc554 25%,#ef6e06 73%,#7d2100);width:calc(.48 * var(--size));height:calc(.74 * var(--size));animation-duration:1.34s}
+@keyframes rxCheers{0%,100%{transform:translate(-78vw,48vh) rotate(-31deg) scale(.62)}20%{transform:translate(-36%,6%) rotate(-4deg) scale(.61)}27%{transform:translate(-25%,0) rotate(17deg) scale(.6)}36%{transform:translate(-34%,4%) rotate(-9deg) scale(.61)}53%,78%{transform:translate(-29%,0) rotate(8deg) scale(.62)}}
+@keyframes rxSpill{0%{transform:translate(78vw,48vh) rotate(31deg) scale(.62)}20%{transform:translate(36%,6%) rotate(4deg) scale(.61)}27%{transform:translate(25%,0) rotate(-17deg) scale(.6)}37%{transform:translate(33%,4%) rotate(12deg) scale(.61)}48%{transform:translate(29%,1%) rotate(6deg) scale(.61)}61%{transform:translate(41%,4%) rotate(52deg) scale(.61)}86%,100%{transform:translate(68%,92vh) rotate(197deg) scale(.6)}}
+/* Kiss */
+.rx-kiss,.rx-lick{--halo:#fe2e6a47}
+.rx-kiss .rxActor{animation:rxSmooch 2.52s both}
+@keyframes rxSmooch{0%{transform:translateX(-82vw) rotate(-25deg)}17%{transform:translate(-9%,1%) scale(1.06)}28%{transform:translate(-21%,4%) scale(.78) rotate(-14deg)}74%{transform:translate(-22%,4%) scale(.88) rotate(4deg)}100%{transform:translateX(-98vw)}}
+.rx-kiss .rxBurst{left:58%;top:56%}
+.rxB-hearts .rxBit{animation-duration:1.66s;width:calc(2 * var(--size));height:calc(2 * var(--size))}
+.rx-kiss .rxBigHeart{width:42vmin;height:42vmin;top:50%;left:50%;margin:-21vmin;animation:rxFlutter 1.95s .44s both}
+@keyframes rxFlutter{0%{transform:translate(15%,13%) scale(.1)}24%{transform:translate(49%,0) scale(.83) rotate(14deg)}39%{transform:translate(41%,-6%) scale(.65) rotate(6deg)}60%{transform:translate(28%,-15%) scale(.98) rotate(-8deg)}77%{opacity:1;transform:translate(12%,-19%) scale(.91)}100%{opacity:0;transform:scale(2.7)}}
+/* Lick */
+.rx-lick .rxActor{top:79%;width:65vmin;height:65vmin;margin:-32.5vmin;animation:rxHungry 2.4s both}
+@keyframes rxHungry{0%,100%{transform:translateY(72vh)}14%,80%{transform:translateY(-10%)}}
+.rx-lick .km-tongue{transform-origin:50% 95%;animation:rxLick 2.38s both}
+@keyframes rxLick{0%,10%,85%,100%{transform:translateY(-27%) scale(.48,.15)}31%{transform:translateY(-27%) rotate(-13deg) scale(.69,1.58)}47%{transform:translateY(-27%) rotate(11deg) scale(.82,1.42)}62%{transform:translateY(-27%) rotate(5deg) scale(.81,1.6)}76%{transform:translateY(-27%) scale(.62,.67)}}
+.rxTrail{position:absolute;left:35%;width:33%;height:79%;top:6%;border-radius:42% 42% 46% 46%;background:linear-gradient(90deg,#ffdfef75,transparent 6%,#ffe4ec26 31%,#ffffff66 38%,#ffb1d12b 40%,#fff2 88%,#ffb6dd88);animation:rxSwipe 2.3s both;transform-origin:bottom}
+@keyframes rxSwipe{0%,20%{opacity:0;transform:scaleY(.04)}43%,65%{opacity:1;transform:rotate(-6deg)}100%{opacity:0;transform:translateY(15%)}}
+/* Gas */
+.rx-gas{--halo:#badd194f}
+.rx-gas .rxActor{animation:rxPuff 2.54s both}
+@keyframes rxPuff{0%,9%{transform:translate(-51%,42%) scale(.06);opacity:0}27%{opacity:1;transform:translate(-4%,12%) rotate(12deg) scale(1.07)}48%{transform:translate(6%,-2%) rotate(-9deg) scale(.95)}72%{opacity:1;transform:translate(-4%,-12%) rotate(6deg) scale(1.16)}100%{opacity:0;transform:translate(12%,-41%) rotate(-22deg) scale(1.8)}}
+.rxB-mist .rxBit{background:radial-gradient(#d6fb37b8,#88c33750 47%,#83e03700 69%);width:33vmin;height:33vmin;margin:-16.5vmin;animation-duration:2s}
+@media(prefers-reduced-motion:reduce){
+ .rxStage,.rxStage *,.rxGrid .rxArt{animation:none!important;transition:none!important}
+ .rxStage .rxBurst,.rxStage .rxRipple,.rxDream,.rxStage .rxTrail,.rxStage .km-splat,.rxBigHeart{display:none}
+ .rxStage .rxActor{width:37vmin;height:37vmin;margin:-18.5vmin;top:50%;left:50%}
+}
+.rxGrid.rxSamples button:last-child{grid-column:auto}
+.rxArt-win{transform:scale(1.19)}

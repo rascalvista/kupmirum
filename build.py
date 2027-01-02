@@ -18,11 +18,11 @@ html=''' <!doctype html>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/app-32.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<style>'''+fonts+read('style.css')+read('review.css')+read('party.css')+read('joker.css')+read('reactions.css')+'''</style></head>
+<style>'''+fonts+read('style.css')+read('review.css')+read('party.css')+read('joker.css')+read('reactions.css')+read('cast.css')+'''</style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'''+read("core.js")+'\n'+audio+'\n'+read('reactions.js')+'\n'+read('joker.js')+'\n'+read('party.js')+'\n'+read('review.js')+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.9.4'
+version='0.9.5'
 Path('index.html').write_text(html.replace('APP_VERSION',version))
 
 # Inline the same vector on TV without another request during a game.
