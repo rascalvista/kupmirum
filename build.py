@@ -18,9 +18,15 @@ html=''' <!doctype html>
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/app-32.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<style>'''+fonts+read('style.css')+read('review.css')+read('party.css')+'''</style></head>
+<style>'''+fonts+read('style.css')+read('review.css')+read('party.css')+read('joker.css')+'''</style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
-<script>'''+read("core.js")+'\n'+audio+'\n'+read('party.js')+'\n'+read('review.js')+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
+<script>'''+read("core.js")+'\n'+audio+'\n'+read('joker.js')+'\n'+read('party.js')+'\n'+read('review.js')+'\n'+read('online.js')+'\n'+read('ui.js').replace('LOGOMARK',logo).replace('JOKERMARK',read('mark.svg').strip())+'''</script>
 <!-- '''+read("Barlow-OFL.txt")+read("DM-OFL.txt")+''' --></body></html>'''
-version='0.9.0'
+version='0.9.1'
 Path('index.html').write_text(html.replace('APP_VERSION',version))
+
+# Inline the same vector on TV without another request during a game.
+tv=Path('tv/index.html')
+source=tv.read_text()
+prefix,rest=source.split('<template id="jokerFace">')
+tv.write_text(prefix+'<template id="jokerFace">'+read('mark.svg').strip()+rest[rest.index('</template>'):])

@@ -12,7 +12,8 @@ function drawQR(url){
  for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))ctx.fillRect((x+4)*12,(y+4)*12,12,12)
 }
 var review=null,reviewing=false,replaySession=null;
-function render(){
+var wakeJokers=jokerClock('#board .jester',function(){return !data||data.end||reviewing});
+function render(sweep){
  if(replaySession)replaySession.stop();replaySession=null;
  main.className=reviewing?'reviewing':'';
  $('review').hidden=!review;
@@ -20,7 +21,7 @@ function render(){
  $('lang').textContent=es?'CZ':'ES';$('reset').textContent=tr('Nová hra','Nueva partida');$('full').textContent=tr('Celá obrazovka','Pantalla completa');
  $('turn').textContent=$('left').textContent='';
  if(!room){
-  $('state').textContent='KupMiRum · 0.9.0';
+  $('state').textContent='KupMiRum · 0.9.1';
   main.innerHTML='<h1>'+tr('Kolik vás hraje?','¿Cuántos vais a jugar?')+'</h1><p>'+tr('Každý hráč potřebuje svůj telefon.','Cada jugador necesita su móvil.')+'</p><div id="choose"><button>2</button><button>3</button><button>4</button></div>';
   var buttons=$('choose').children;
   for(var i=0;i<3;i++)buttons[i].onclick=function(){start(+this.textContent)};
@@ -29,7 +30,7 @@ function render(){
  if(!data||!data.ready){
   var names=data?data.players.filter(function(p){return p.n}).map(function(p){return esc(p.n)}):[];
   main.innerHTML='<div id="join"><canvas id="code"></canvas><article><h1>'+tr('Načti QR kód','Escanea el QR')+'</h1><p>'+tr('Nebo v KupMiRum zvol „Připojit se“ a zadej PIN.','O elige «Unirme» en KupMiRum e introduce el PIN.')+'</p><div class="roomPin">'+(data&&data.pin?'PIN '+pinText(data.pin):'…')+'</div><h2>'+tr('Hráči','Jugadores')+' · '+names.length+' / '+room.count+'</h2><p id="names">'+names.join(' · ')+'</p></article></div>';
-  drawQR('https://rascalvista.github.io/kupmirum/?v=tv090#join='+room.id+'.'+room.key+'.tv'+room.count);
+  drawQR('https://rascalvista.github.io/kupmirum/?v=tv091#join='+room.id+'.'+room.key+'.tv'+room.count);
   return
  }
  if(reviewing&&review){
@@ -48,8 +49,13 @@ function render(){
  }else $('turn').textContent=tr('Na tahu · ','Turno de ')+data.players[active].n;
  var b=$('board');
  if(!data.board.length){b.innerHTML='<div class="center"><h1>'+tr('První vyložení','Primera jugada')+'</h1><p>'+tr('Alespoň 30 bodů · hraj na mobilu','Mínimo 30 puntos · juega en tu móvil')+'</p></div>';return}
- b.innerHTML=data.board.map(function(g){return '<div class="group">'+g.map(function(x){return '<div class="tile c'+(x>=104?4:Math.floor(x%52/13))+(data.last.indexOf(x)>=0?' last':'')+'"><b>'+(x>=104?'★':x%13+1)+'</b></div>'}).join('')+'</div>'}).join('');
- fit()
+ b.innerHTML=data.board.map(function(g){return '<div class="group">'+g.map(function(x){return '<div class="tile c'+(x>=104?4:Math.floor(x%52/13))+(data.last.indexOf(x)>=0?' last':'')+'">'+(x>=104?$('jokerFace').innerHTML:'<b>'+(x%13+1)+'</b>')+'</div>'}).join('')+'</div>'}).join('');
+ fit();
+ if(sweep)Array.prototype.forEach.call(b.querySelectorAll('.last'),function(tile,i){
+  tile.style.setProperty('--sweep',(470+Math.min(i*65,330))+'ms');
+  tile.classList.add('gleam')
+ });
+ if(!data.end)wakeJokers()
 }
 function fit(){
  var b=$('board');if(!b||!data.board.length)return;
@@ -83,8 +89,9 @@ function poll(r){
     review=frames.length?frames:null;
     var finish=v.end&&(!data||!data.end);
     if(data&&v.round!==data.round)reviewing=false;
+    var sweep=v.last.length&&(!data||v.t!==data.t||v.round!==data.round);
     data=v;
-    if(!reviewing)render();
+    if(!reviewing)render(sweep);
     if(finish){
      var scores=v.players.map(function(p){return p.points});
      if(scores.filter(function(n){return n===Math.min.apply(null,scores)}).length===1)tipCelebration(tr)

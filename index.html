@@ -1,7 +1,7 @@
  <!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>kupmirum · 0.9.0</title>
+<title>kupmirum · 0.9.1</title>
 <meta name="apple-mobile-web-app-title" content="kupmirum">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -311,14 +311,10 @@ dialog:has(>.drawPreview:only-child){
  .thinking i:nth-child(2){animation-delay:.11s}
  .thinking i:nth-child(3){animation-delay:.22s}
  @keyframes dotHop{0%,55%,100%{transform:none}25%{transform:translateY(-.32em)}}
- #game .c4 .well svg path:last-child{transform-box:fill-box;transform-origin:center;animation:wink 8s 1.8s infinite}
- @keyframes wink{0%,4%,100%{transform:scaleY(1)}2%{transform:scaleY(.09)}}
+
  body:not(.carrying) #rack>.tile:only-child:not(.sel){animation:nerves 3.8s .8s infinite}
  @keyframes nerves{0%,13%,100%{transform:none}3%,9%{transform:translateX(-2%) rotate(-4deg)}6%,11%{transform:translateX(2%) rotate(4deg)}}
- .tile.gleam:not(.after):after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
- background:linear-gradient(112deg,transparent 37%,#ffb42c99 46%,#fff5b4 50%,#ffc43988 54%,transparent 63%) 100% 0 / 350% 100%;
- animation:goldSweep .51s var(--sweep) ease-in-out both}
- @keyframes goldSweep{from{background-position:100% 0}to{background-position:0 0}}
+
 }
 
 @media(prefers-reduced-motion:no-preference){
@@ -425,6 +421,73 @@ dialog:has(.trace) header{margin-bottom:5px}
 .ballotNames{display:flex;justify-content:center;flex-wrap:wrap;gap:.25em .9em;font-size:.9em;margin:.4em 0;color:#c5c6c8;overflow-wrap:anywhere}
 .agree{color:#8af5d6}.decline{color:#ff8878}
 .roomPin{font:bold 2em/1.3 monospace;letter-spacing:.07em;color:#8af5d6;white-space:nowrap}
+svg.jester{overflow:visible;pointer-events:none}
+#board .jester{width:.49em;height:.8em}
+.jester .pip,.jester .bodyK,.jester .iris,.jester .bits{transform-box:fill-box;transform-origin:center}
+.jester .iris,.jester .bits{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .pinball .pip{animation:jPing 1.8s ease-in-out}
+ .pinball .bodyK{animation:jDodge 1.8s ease-in-out}
+ @keyframes jPing{
+  0%,100%{transform:none}
+  9%{transform:translateY(25%) scale(1.35,.55)}
+  21%{transform:translate(-260%,-52%)}
+  36%{transform:translate(96%,205%) scale(.82,1.15)}
+  52%{transform:translate(-292%,416%) scale(1.3,.7)}
+  68%{transform:translate(86%,337%)}
+  86%{transform:translate(-30%,-46%)}
+  94%{transform:translateY(11%) scale(1.2,.7)}
+ }
+ @keyframes jDodge{22%,55%,100%{transform:none}36%{transform:rotate(-19deg)}68%{transform:rotate(17deg)}}
+ .scatter .pip{animation:jPop 1.65s both}
+ .scatter .bits{animation:jBits 1.65s both}
+ @keyframes jPop{0%,100%{transform:none}24%{transform:scale(1.85)}32%,76%{transform:scale(0)}88%{transform:scale(1.38,.8)}}
+ @keyframes jBits{
+  0%,24%{opacity:0;transform:translate(18%,-39%) scale(.04)}
+  36%{opacity:1;transform:rotate(20deg)}
+  63%{opacity:1;transform:rotate(230deg) scale(.91)}
+  80%,100%{opacity:0;transform:translate(18%,-39%) rotate(360deg) scale(.05)}
+ }
+ .spy .pip{animation:jEye 2.05s both}
+ .spy .iris{animation:jLook 2.05s both}
+ @keyframes jEye{
+  0%,100%{transform:none}
+  14%,78%{transform:translate(-68%,155%) scale(3.35)}
+  84%{transform:translate(-68%,155%) scale(3.55,.18)}
+  89%{transform:translate(-68%,155%) scale(3.35)}
+ }
+ @keyframes jLook{
+  0%,13%,83%,100%{opacity:0}
+  17%,77%{opacity:1}
+  19%,35%{transform:translateX(-46%)}
+  45%,60%{transform:translateX(46%)}
+  72%{transform:translateY(-28%)}
+ }
+ .tumble .bodyK{animation:jFlip 1.75s both}
+ .tumble .pip{animation:jDuck 1.75s both}
+ @keyframes jFlip{
+  0%,100%{transform:none}
+  20%{transform:translateY(12%) scale(1.2,.73) rotate(-17deg)}
+  49%{transform:translateY(-8%) rotate(178deg)}
+  75%{transform:translateY(9%) rotate(370deg) scale(1.14,.79)}
+  87%{transform:rotate(354deg)}
+ }
+ @keyframes jDuck{
+  0%,100%{transform:none}
+  17%{transform:translateY(-52%)}
+  37%{transform:translate(-290%,78%)}
+  54%{transform:translate(-68%,440%)}
+  72%{transform:translate(98%,130%)}
+  85%{transform:translateY(-54%)}
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #board .tile.gleam{position:relative}
+ .tile.gleam:not(.after):after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(112deg,transparent 37%,#ffb42c99 46%,#fff5b4 50%,#ffc43988 54%,transparent 63%) 100% 0 / 350% 100%;
+ animation:goldSweep .51s var(--sweep) ease-in-out both}
+ @keyframes goldSweep{from{background-position:100% 0}to{background-position:0 0}}
+}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div role="status" id="notice"></div>
 <script>'use strict';
@@ -664,6 +727,43 @@ function toggleAudio(){
  db.sound=!db.sound;save();
  if(db.sound){enableAudio();tileClick()}
  else if(voiceBus)voiceBus.gain.value=0
+}
+
+// One clock for both jokers. Redrawing the board doesn't restart the wait.
+function jokerClock(scope,blocked){
+ var timer,active,cleanup,previous='',tricks=['pinball','scatter','spy','tumble'];
+ function stop(){
+  clearTimeout(cleanup);
+  if(active)active.classList.remove(previous);
+  active=null
+ }
+ function visible(svg){
+  var tile=svg.closest('.tile'),clip=svg.closest('#rackScroll,#table,#board');
+  if(!clip||!tile||tile.style.opacity==='0'||tile.classList.contains('gleam'))return false;
+  if(tile.getAnimations&&tile.getAnimations().some(function(anim){return !anim.animationName}))return false;
+  var a=svg.getBoundingClientRect(),b=clip.getBoundingClientRect();
+  return a.width>0&&a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom
+ }
+ function tick(){
+  timer=null;
+  var all=document.querySelectorAll(scope);
+  if(!all.length)return;
+  if(document.hidden||blocked()||matchMedia('(prefers-reduced-motion: reduce)').matches)return schedule(6,9);
+  var candidates=Array.prototype.filter.call(all,visible);
+  if(!candidates.length)return schedule(6,9);
+  var pool=tricks.filter(function(name){return name!==previous});
+  previous=pool[Math.floor(Math.random()*pool.length)];
+  active=candidates[Math.floor(Math.random()*candidates.length)];
+  active.classList.add(previous);
+  cleanup=setTimeout(stop,2150);
+  schedule(27,52)
+ }
+ function schedule(lo,hi){timer=setTimeout(tick,(lo+Math.random()*(hi-lo))*1000)}
+ document.addEventListener('pointerdown',stop,true);
+ document.addEventListener('visibilitychange',stop);
+ return function(){
+  if(!timer&&document.querySelector(scope)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)schedule(12,21)
+ }
 }
 
 function pinText(pin){
@@ -1016,7 +1116,7 @@ function help(){
 }
 const mark='<span class="mark" aria-hidden="true"><b></b><b></b><b></b></span>';
 function versionLabel(){
- return '<span class="version">'+tr('Verze ','Versión ')+'0.9.0</span>'
+ return '<span class="version">'+tr('Verze ','Versión ')+'0.9.1</span>'
 }
 function menu(){
  settle();
@@ -1148,7 +1248,7 @@ const msg=k=>({
 const busy=()=>network(rec)?waiting(rec)||sending.has(rec):s?.mode==='bot'&&s.t%2===1;
 function tile(x,extra='',sample=false){
  let label=[tr('červená','rojo'),tr('modrá','azul'),tr('žlutá','amarillo'),tr('bílá','blanco'),tr('žolík','comodín')][suit(x)]+' '+(num(x)||'');
- return sample?'<span class="tile c'+suit(x)+'">'+'<span class="well">'+(num(x)||'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-234 -359 468 718" fill="currentColor"><g transform="translate(-231 350) scale(1 -1)"><path transform="translate(0 0)" d="M38 12V688Q38 693 41.5 696.5Q45 700 50 700H167Q172 700 175.5 696.5Q179 693 179 688V357Q179 353 181.0 352.5Q183 352 185 355L272 506Q276 514 287 514H407Q414 514 416.5 510.0Q419 506 415 500L307 332Q305 328 306 325L428 14Q429 12 429 9Q429 0 418 0H297Q287 0 284 10L220 208Q219 211 217.0 211.5Q215 212 214 209L181 157Q179 153 179 151V12Q179 7 175.5 3.5Q172 0 167 0H50Q45 0 41.5 3.5Q38 7 38 12Z"/><path fill="#ff5945" transform="translate(230 -26)" d="M30 651Q30 686 52.0 708.0Q74 730 109 730Q144 730 165.5 708.0Q187 686 187 651Q187 617 165.0 594.5Q143 572 109 572Q75 572 52.5 594.5Q30 617 30 651Z"/></g></svg>')+'</span>'+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+'<span class="well">'+(num(x)||'<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-234 -359 468 718" fill="currentColor"><g transform="translate(-231 350) scale(1 -1)"><path transform="translate(0 0)" d="M38 12V688Q38 693 41.5 696.5Q45 700 50 700H167Q172 700 175.5 696.5Q179 693 179 688V357Q179 353 181.0 352.5Q183 352 185 355L272 506Q276 514 287 514H407Q414 514 416.5 510.0Q419 506 415 500L307 332Q305 328 306 325L428 14Q429 12 429 9Q429 0 418 0H297Q287 0 284 10L220 208Q219 211 217.0 211.5Q215 212 214 209L181 157Q179 153 179 151V12Q179 7 175.5 3.5Q172 0 167 0H50Q45 0 41.5 3.5Q38 7 38 12Z"/><path fill="#ff5945" transform="translate(230 -26)" d="M30 651Q30 686 52.0 708.0Q74 730 109 730Q144 730 165.5 708.0Q187 686 187 651Q187 617 165.0 594.5Q143 572 109 572Q75 572 52.5 594.5Q30 617 30 651Z"/></g></svg>')+'</span>'+'</button>'
+ return sample?'<span class="tile c'+suit(x)+'">'+'<span class="well">'+(num(x)||'<svg class="jester" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-234 -359 468 718" fill="currentColor"><g class="bodyK"><g transform="translate(-231 350) scale(1 -1)"><path transform="translate(0 0)" d="M38 12V688Q38 693 41.5 696.5Q45 700 50 700H167Q172 700 175.5 696.5Q179 693 179 688V357Q179 353 181.0 352.5Q183 352 185 355L272 506Q276 514 287 514H407Q414 514 416.5 510.0Q419 506 415 500L307 332Q305 328 306 325L428 14Q429 12 429 9Q429 0 418 0H297Q287 0 284 10L220 208Q219 211 217.0 211.5Q215 212 214 209L181 157Q179 153 179 151V12Q179 7 175.5 3.5Q172 0 167 0H50Q45 0 41.5 3.5Q38 7 38 12Z"/></g></g><g class="bits" fill="#ff5945"><circle cx="-302" cy="0" r="52"/><circle cx="-220" cy="-235" r="41"/><circle cx="0" cy="-347" r="55"/><circle cx="228" cy="-232" r="43"/><circle cx="302" cy="0" r="52"/><circle cx="220" cy="235" r="41"/><circle cy="347" r="55"/><circle cx="-228" cy="232" r="43"/></g><circle class="pip" fill="#ff5945" cx="107.5" cy="-275" r="79"/><g class="iris"><circle cy="-30" r="105" fill="#261523"/><circle cx="31" cy="-66" r="36" fill="#fff"/></g></svg>')+'</span>'+'</span>':'<button class="tile c'+suit(x)+' '+extra+(sel.includes(x)?' sel':'')+'" data-x="'+x+'" aria-pressed="'+sel.includes(x)+'" aria-label="'+label+'">'+'<span class="well">'+(num(x)||'<svg class="jester" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="-234 -359 468 718" fill="currentColor"><g class="bodyK"><g transform="translate(-231 350) scale(1 -1)"><path transform="translate(0 0)" d="M38 12V688Q38 693 41.5 696.5Q45 700 50 700H167Q172 700 175.5 696.5Q179 693 179 688V357Q179 353 181.0 352.5Q183 352 185 355L272 506Q276 514 287 514H407Q414 514 416.5 510.0Q419 506 415 500L307 332Q305 328 306 325L428 14Q429 12 429 9Q429 0 418 0H297Q287 0 284 10L220 208Q219 211 217.0 211.5Q215 212 214 209L181 157Q179 153 179 151V12Q179 7 175.5 3.5Q172 0 167 0H50Q45 0 41.5 3.5Q38 7 38 12Z"/></g></g><g class="bits" fill="#ff5945"><circle cx="-302" cy="0" r="52"/><circle cx="-220" cy="-235" r="41"/><circle cx="0" cy="-347" r="55"/><circle cx="228" cy="-232" r="43"/><circle cx="302" cy="0" r="52"/><circle cx="220" cy="235" r="41"/><circle cy="347" r="55"/><circle cx="-228" cy="232" r="43"/></g><circle class="pip" fill="#ff5945" cx="107.5" cy="-275" r="79"/><g class="iris"><circle cy="-30" r="105" fill="#261523"/><circle cx="31" cy="-66" r="36" fill="#fff"/></g></svg>')+'</span>'+'</button>'
 }
 // Record screen coordinates before a reflow. Detached copies can cross
 // both scrolling viewports without getting clipped by the rack or table.
@@ -1192,7 +1292,7 @@ function finishScene(turn){
  setTimeout(()=>{if(game.isConnected&&s===state)result()},start+1310)
 }
 function gleam(turn,delay=0){
- if(!turn?.opening||!motionOK())return;
+ if(!turn?.ids?.length||!motionOK())return;
  turn.ids.forEach((x,i)=>{
   const tile=$('#mat [data-x="'+x+'"]');
   if(!tile)return;
@@ -1290,8 +1390,9 @@ function render(keep=false,fx={}){
  if(fx.final)$('#game').classList.add('finishing');
  if(fx.undo)$('[data-act=undo] svg').classList.add('rewind');
  if(fx.hint)$('[data-act=hint] svg')?.classList.add('bulb');
- gleam(fx.turn,fx.turn?.seat===rec.seat?0:680);
- idleRack()
+ gleam(fx.turn,s.mode==='local'||fx.turn?.seat===rec.seat?0:680);
+ idleRack();
+ if(!s.end)wakeJokers()
 }
 let idleTimer,lastNudge;
 function nudgeRack(rack){
@@ -1506,7 +1607,7 @@ function advance(next){
  if(s.end)return finishScene(turn);
  if(s.mode==='local'||s.mode==='mail'){
   const pass=()=>{if(s.mode==='local'){curtain();playCue('turn',.12)}else mail()};
-  if(!turn?.opening||!motionOK())return pass();
+  if(!turn?.ids?.length||!motionOK())return pass();
   const game=$('#game'),state=s;
   game.inert=true;gleam(turn);
   return setTimeout(()=>{if(game.isConnected&&s===state)pass()},850)
@@ -1742,6 +1843,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerup',enableAudio,true);
 document.addEventListener('keydown',enableAudio,true);
 document.addEventListener('click',enableAudio,true);
+const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
 menu();
 startNetwork();
 </script>

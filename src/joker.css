@@ -1,0 +1,67 @@
+svg.jester{overflow:visible;pointer-events:none}
+#board .jester{width:.49em;height:.8em}
+.jester .pip,.jester .bodyK,.jester .iris,.jester .bits{transform-box:fill-box;transform-origin:center}
+.jester .iris,.jester .bits{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .pinball .pip{animation:jPing 1.8s ease-in-out}
+ .pinball .bodyK{animation:jDodge 1.8s ease-in-out}
+ @keyframes jPing{
+  0%,100%{transform:none}
+  9%{transform:translateY(25%) scale(1.35,.55)}
+  21%{transform:translate(-260%,-52%)}
+  36%{transform:translate(96%,205%) scale(.82,1.15)}
+  52%{transform:translate(-292%,416%) scale(1.3,.7)}
+  68%{transform:translate(86%,337%)}
+  86%{transform:translate(-30%,-46%)}
+  94%{transform:translateY(11%) scale(1.2,.7)}
+ }
+ @keyframes jDodge{22%,55%,100%{transform:none}36%{transform:rotate(-19deg)}68%{transform:rotate(17deg)}}
+ .scatter .pip{animation:jPop 1.65s both}
+ .scatter .bits{animation:jBits 1.65s both}
+ @keyframes jPop{0%,100%{transform:none}24%{transform:scale(1.85)}32%,76%{transform:scale(0)}88%{transform:scale(1.38,.8)}}
+ @keyframes jBits{
+  0%,24%{opacity:0;transform:translate(18%,-39%) scale(.04)}
+  36%{opacity:1;transform:rotate(20deg)}
+  63%{opacity:1;transform:rotate(230deg) scale(.91)}
+  80%,100%{opacity:0;transform:translate(18%,-39%) rotate(360deg) scale(.05)}
+ }
+ .spy .pip{animation:jEye 2.05s both}
+ .spy .iris{animation:jLook 2.05s both}
+ @keyframes jEye{
+  0%,100%{transform:none}
+  14%,78%{transform:translate(-68%,155%) scale(3.35)}
+  84%{transform:translate(-68%,155%) scale(3.55,.18)}
+  89%{transform:translate(-68%,155%) scale(3.35)}
+ }
+ @keyframes jLook{
+  0%,13%,83%,100%{opacity:0}
+  17%,77%{opacity:1}
+  19%,35%{transform:translateX(-46%)}
+  45%,60%{transform:translateX(46%)}
+  72%{transform:translateY(-28%)}
+ }
+ .tumble .bodyK{animation:jFlip 1.75s both}
+ .tumble .pip{animation:jDuck 1.75s both}
+ @keyframes jFlip{
+  0%,100%{transform:none}
+  20%{transform:translateY(12%) scale(1.2,.73) rotate(-17deg)}
+  49%{transform:translateY(-8%) rotate(178deg)}
+  75%{transform:translateY(9%) rotate(370deg) scale(1.14,.79)}
+  87%{transform:rotate(354deg)}
+ }
+ @keyframes jDuck{
+  0%,100%{transform:none}
+  17%{transform:translateY(-52%)}
+  37%{transform:translate(-290%,78%)}
+  54%{transform:translate(-68%,440%)}
+  72%{transform:translate(98%,130%)}
+  85%{transform:translateY(-54%)}
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #board .tile.gleam{position:relative}
+ .tile.gleam:not(.after):after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(112deg,transparent 37%,#ffb42c99 46%,#fff5b4 50%,#ffc43988 54%,transparent 63%) 100% 0 / 350% 100%;
+ animation:goldSweep .51s var(--sweep) ease-in-out both}
+ @keyframes goldSweep{from{background-position:100% 0}to{background-position:0 0}}
+}

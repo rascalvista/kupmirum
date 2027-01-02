@@ -201,7 +201,7 @@ function finishScene(turn){
  setTimeout(()=>{if(game.isConnected&&s===state)result()},start+1310)
 }
 function gleam(turn,delay=0){
- if(!turn?.opening||!motionOK())return;
+ if(!turn?.ids?.length||!motionOK())return;
  turn.ids.forEach((x,i)=>{
   const tile=$('#mat [data-x="'+x+'"]');
   if(!tile)return;
@@ -299,8 +299,9 @@ function render(keep=false,fx={}){
  if(fx.final)$('#game').classList.add('finishing');
  if(fx.undo)$('[data-act=undo] svg').classList.add('rewind');
  if(fx.hint)$('[data-act=hint] svg')?.classList.add('bulb');
- gleam(fx.turn,fx.turn?.seat===rec.seat?0:680);
- idleRack()
+ gleam(fx.turn,s.mode==='local'||fx.turn?.seat===rec.seat?0:680);
+ idleRack();
+ if(!s.end)wakeJokers()
 }
 let idleTimer,lastNudge;
 function nudgeRack(rack){
@@ -515,7 +516,7 @@ function advance(next){
  if(s.end)return finishScene(turn);
  if(s.mode==='local'||s.mode==='mail'){
   const pass=()=>{if(s.mode==='local'){curtain();playCue('turn',.12)}else mail()};
-  if(!turn?.opening||!motionOK())return pass();
+  if(!turn?.ids?.length||!motionOK())return pass();
   const game=$('#game'),state=s;
   game.inert=true;gleam(turn);
   return setTimeout(()=>{if(game.isConnected&&s===state)pass()},850)
@@ -751,5 +752,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerup',enableAudio,true);
 document.addEventListener('keydown',enableAudio,true);
 document.addEventListener('click',enableAudio,true);
+const wakeJokers=jokerClock('#mat .jester,#rack .jester',()=>drag||sel.length||modal.open||s?.end||flights.size||$('#game')?.inert);
 menu();
 startNetwork();
